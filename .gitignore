@@ -221,3 +221,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# UNSW-NB15 large datasets
+data/UNSW_NB15_training-set.csv
+data/UNSW_NB15_testing-set.csv
+
+# Generated results
+data/agent1_results_from_main.csv
