@@ -29,8 +29,9 @@ Flux réseau → Agent 1 (flux isolé) → alerte ? → Agent 2 (séquence de 10
 
 | Modèle | Accuracy | Precision | Recall | F1-score |
 |---|---:|---:|---:|---:|
-| Agent 2 (GRU seul) | XX % | XX % | XX % | XX % |
-| Pipeline (Agent 1 + Agent 2) | XX % | XX % | XX % | XX % |
+| Agent 1 (Logistic Regression) | 81.23% | 75.48% | 97.63% | 85.14% |
+| Agent 2 (GRU seul) | 98.58% | 98.22% | 99.22% | 98.72% |
+| Pipeline (Agent 1 + Agent 2) | 97.39% | 98.20% | 97.04% | 97.61% |
 
 ## 4. Sortie pour l'Agent 3
 
