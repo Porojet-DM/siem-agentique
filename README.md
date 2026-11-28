@@ -80,7 +80,7 @@ siem-agentique/
 3. Lancer depuis la racine du dépôt :
 
 ```bash
-python -m src.train_agent2 --train data/UNSW_NB15_training-set.csv --test data/UNSW_NB15_testing-set.csv --agent1 data/agent1_results.csv --cell gru
+python -m src.train_agent2 --train data/UNSW_NB15_testing-set.csv --test data/UNSW_NB15_training-set.csv --agent1 data/agent1_results.csv --cell gru
 ```
 
 Le script affiche les métriques de l'Agent 2 seul et du pipeline, puis écrit `data/agent2_results.csv`
