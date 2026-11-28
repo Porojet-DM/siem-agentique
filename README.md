@@ -23,17 +23,24 @@ Agent 3 (hold-out 70/30, jeu `full`) : **accuracy 93,51 %**, **F1 macro 92,16 %*
 coût moyen 0,162, fausse isolation 0,69 %. En vue binaire sur les mêmes lignes, il
 passe le F1 du pipeline de 97,43 % à **98,90 %**.
 
-Deux contrôles sont explicitement documentés dans les rapports :
+Quatre contrôles sont explicitement documentés dans les rapports :
 
-- `--window 1` fait tomber l'Agent 2 de 98,55 % à 82,97 % : la fenêtre est bien
-  utilisée, mais les lignes consécutives ont presque toujours le même label
-  (99,995 % dans le test), donc une partie du gain vient de l'ordre du fichier.
+- `--window 1` fait tomber l'Agent 2 de 98,55 % à 82,97 % ;
+- **test mélangé** : le GRU passe de 98,55 % à **62,57 %** (-35,98 points). C'est la
+  preuve que le score exploite massivement l'ordre du CSV (99,995 % de lignes
+  consécutives de même label), et non un comportement temporel réel ;
+- **Random Forest** sur événements isolés : 88,75 %. La non-linéarité explique
+  l'essentiel ; l'effet fenêtre n'ajoute que ~9,8 points ;
 - Le passage du jeu `full` au jeu `agents` coûte 16 points de F1 macro à l'Agent 3 :
   le contexte du flux est nécessaire pour distinguer la sévérité.
 
+L'Agent 1 est justifié par son rôle de **filtre rapide** demandé dans le sujet, pas
+par l'accuracy : filtrer avant le GRU évite 28,85 % d'appels et environ 37 % de temps
+de calcul (mesure de conception, le pipeline actuel appelle encore le GRU sur tout).
+
 Tous les chiffres sont reproductibles depuis les fichiers `docs/agent*_metrics.json`.
 Rapports détaillés : `docs/agent1_report.md`, `docs/agent2_report.md`,
-`docs/agent3_report.md`.
+`docs/agent3_report.md` et `docs/robustness_report.md`.
 
 ## 2. Installation et données
 
@@ -44,11 +51,11 @@ pip install -r requirements.txt
 Versions testées : Python 3.13, numpy 2.1.3, pandas 2.2.3, scikit-learn 1.6.1,
 TensorFlow CPU 2.20.0, Keras 3.15.1.
 
-Le dataset n'est pas versionné (les deux CSV font plus de 47 Mo). Voir
-`data/README.md` pour le lien de téléchargement, la mise en correspondance des
-fichiers et les empreintes SHA-256. Attention : le miroir utilisé inverse les
-noms `training` et `testing` ; le fichier de 175 341 lignes est l'entraînement,
-celui de 82 332 lignes est le test.
+Le dataset n'est pas versionné (les deux CSV font plus de 47 Mo). Le placer dans
+`data/raw/` ; voir `data/README.md` pour le lien de téléchargement, la mise en
+correspondance des fichiers et les empreintes SHA-256. Attention : le miroir utilisé
+inverse les noms `training` et `testing` ; le fichier de 175 341 lignes est
+l'entraînement, celui de 82 332 lignes est le test.
 
 Référence : Moustafa, N. et Slay, J., « UNSW-NB15: a comprehensive data set for
 network intrusion detection systems », MilCIS 2015.
@@ -57,15 +64,15 @@ network intrusion detection systems », MilCIS 2015.
 
 ```bash
 python -m src.run_pipeline \
-  --train data/UNSW_NB15_training-set.csv \
-  --test  data/UNSW_NB15_testing-set.csv
+  --train data/raw/UNSW_NB15_training-set.csv \
+  --test  data/raw/UNSW_NB15_testing-set.csv
 ```
 
 L'orchestrateur enchaîne :
 
 1. `src.main.train_agent1` — entraîne Bayes + Logistic Regression, écrit
-   `data/agent1_results.csv` et sauvegarde modèle + encodeur + scaler ;
-2. `src.train_agent2` — GRU sur fenêtres de 10, écrit `data/agent2_results.csv` ;
+   `outputs/agent1_results.csv` et sauvegarde modèle + encodeur + scaler ;
+2. `src.train_agent2` — GRU sur fenêtres de 10, écrit `outputs/agent2_results.csv` ;
 3. `src.train_agent3` — arbre de décision, métriques, simulation, artefacts.
 
 Options utiles : `--skip_agent2` (réutiliser le CSV existant),
@@ -75,15 +82,21 @@ Options utiles : `--skip_agent2` (réutiliser le CSV existant),
 Commandes individuelles :
 
 ```bash
-python -m src.main    --train data/UNSW_NB15_training-set.csv --test data/UNSW_NB15_testing-set.csv
-python -m src.train_agent2 --train data/UNSW_NB15_training-set.csv --test data/UNSW_NB15_testing-set.csv --agent1 data/agent1_results.csv
-python -m src.train_agent3 --agent2 data/agent2_results.csv --test data/UNSW_NB15_testing-set.csv
+python -m src.main    --train data/raw/UNSW_NB15_training-set.csv --test data/raw/UNSW_NB15_testing-set.csv
+python -m src.train_agent2 --train data/raw/UNSW_NB15_training-set.csv --test data/raw/UNSW_NB15_testing-set.csv --agent1 outputs/agent1_results.csv
+python -m src.train_agent3 --agent2 outputs/agent2_results.csv --test data/raw/UNSW_NB15_testing-set.csv
 ```
 
 Test de fumée sur données synthétiques (sans dataset) :
 
 ```bash
 python -m tests.test_agent3_smoke
+```
+
+Contrôles de robustesse de l'Agent 2 (test mélangé, Random Forest, latence) :
+
+```bash
+python -m src.evaluate_robustness
 ```
 
 ## 4. Traiter de nouveaux événements
@@ -99,7 +112,7 @@ python demo/predict_new_events.py --events data/nouveaux_evenements.csv
 Rejeu pédagogique de quelques événements du jeu de test :
 
 ```bash
-python demo/agent3_demo.py --test data/UNSW_NB15_testing-set.csv --n 15
+python demo/agent3_demo.py --test data/raw/UNSW_NB15_testing-set.csv --n 15
 ```
 
 Voir `demo/README.md` et `notebooks/README.md`.
@@ -110,9 +123,12 @@ Voir `demo/README.md` et `notebooks/README.md`.
 siem-agentique/
 ├── data/
 │   ├── README.md                     # source, tailles et SHA-256 du dataset
-│   ├── agent1_results.csv            # produit par src/main.py
-│   ├── agent2_results.csv            # produit par src/train_agent2.py
-│   ├── agent3_results.csv            # produit par src/train_agent3.py
+│   └── raw/                          # UNSW-NB15 bruts, IGNORÉS par Git
+├── outputs/
+│   ├── README.md                     # schémas des contrats entre agents
+│   ├── agent1_results.csv            # Agent 1 -> Agent 2
+│   ├── agent2_results.csv            # Agent 2 -> Agent 3
+│   ├── agent3_results.csv            # décisions + colonne agent3_reason
 │   └── agent3_simulation_summary.json
 ├── demo/
 │   ├── README.md
@@ -122,6 +138,7 @@ siem-agentique/
 │   ├── README.md
 │   ├── agent1_report.md / agent1_metrics.json
 │   ├── agent2_report.md / agent2_metrics.json / agent2_metrics_window1.json
+│   ├── robustness_report.md / robustness_metrics.json
 │   ├── agent3_report.md / agent3_metrics.json / agent3_metrics_agents.json
 │   │                    / agent3_metrics_block.json / agent3_tree_rules.txt
 │   └── agent3_confusion_matrix.png / agent3_tree.png
@@ -132,12 +149,13 @@ siem-agentique/
 │   └── Agent3_Decision_Agent.ipynb
 ├── saved_models/
 │   ├── agent1_logistic_regression.joblib   # modèle + encodeur + scaler
-│   ├── agent2_gru.keras
+│   ├── agent2_gru.keras                    # fenêtre 10 (les ablations ont _w1...)
 │   └── agent3_decision_tree.joblib         # arbre + noms de features + politique
 ├── src/
 │   ├── main.py                       # Agent 1, entraînement et inférence
 │   ├── run_pipeline.py               # orchestrateur des 3 agents
 │   ├── train_agent2.py / train_agent3.py
+│   ├── evaluate_robustness.py        # mélange du test, Random Forest, latence
 │   ├── agent3_config.py
 │   ├── models/                       # naive_bayes, logistic_regression, rnn_model, decision_tree
 │   ├── preprocessing/                # preprocess, sequences, agent3_features
@@ -158,7 +176,10 @@ siem-agentique/
   complètement inédit pour le pipeline complet.
 - UNSW-NB15 est un dataset de laboratoire de 2015, sans IP ni horodatage : les
   « séquences » sont des lignes consécutives ; 1 302 lignes identiques sont
-  partagées entre train et test.
+  partagées entre train et test. Mélanger le test fait chuter le GRU de 98,55 % à
+  62,57 % : le score dépend de l'ordre du fichier.
+- Le filtrage par l'Agent 1 est documenté comme gain de temps potentiel, mais le
+  pipeline actuel appelle encore le GRU sur tous les événements.
 - La cible de l'Agent 3 (`Monitor`/`Alert`/`Isolate`) est une politique de réponse
   choisie dans `src/agent3_config.py`, pas une vérité du dataset.
 - `ResponseSimulator` est un jouet pédagogique : hôtes fictifs, coûts d'erreur

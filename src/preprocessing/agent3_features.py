@@ -2,7 +2,7 @@
 Feature and target construction for Agent 3 (Decision Tree).
 
 Inputs
-  - data/agent2_results.csv : outputs of Agent 1 + Agent 2 (82 332 rows, test-set order)
+  - outputs/agent2_results.csv : outputs of Agent 1 + Agent 2 (82 332 rows, test-set order)
   - UNSW_NB15_testing-set.csv : same rows, same order -> flow context + ground truth
 
 The decision target is NOT in the agents' files: it is derived from the UNSW-NB15

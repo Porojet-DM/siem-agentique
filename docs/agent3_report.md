@@ -9,7 +9,7 @@ opérationnelle et simule la réponse :
 - `Isolate` → quarantaine de l'hôte simulé.
 
 ## 2. Données et cible
-- Entrée : `data/agent2_results.csv` (82 332 lignes, même ordre que le test UNSW-NB15).
+- Entrée : `outputs/agent2_results.csv` (82 332 lignes, même ordre que le test UNSW-NB15).
 - Le test apporte le contexte du flux et la vérité terrain.
 - Cible de la politique de réponse (`src/agent3_config.py`) :
   normal → Monitor ; Generic/Fuzzers/Reconnaissance/Analysis → Alert ;
@@ -88,13 +88,21 @@ L'Agent 3 améliore la vue binaire du pipeline (97.43 %
 → 98.90 %) et ajoute la granularité
 Monitor / Alert / Isolate.
 
-## 8. Simulation de la réponse
+## 8. Journal des décisions (explicabilité par événement)
+
+`outputs/agent3_results.csv` contient une colonne `agent3_reason` : ce sont les
+dernières conditions rencontrées sur le chemin de l'arbre pour cette ligne, par
+exemple `a2_attack_prob <= 0.812; proto_udp > 0.500 -> Isolate`. Avec la décision,
+la confiance et l'action, chaque ligne forme un journal lisible par un analyste.
+Les règles globales sont dans `docs/agent3_tree_rules.txt`.
+
+## 9. Simulation de la réponse
 `ResponseSimulator` ne touche à aucun système réel. Les hôtes sont fictifs
 (`host-000`…`host-249`), car UNSW-NB15 n'a pas d'IP.
 Résumé : {'continue_monitoring': 36801, 'notify_soc': 25851, 'isolate_host': 250, 'already_isolated': 19430}. Les coûts du fichier `agent3_config.py` sont des
 hypothèses pédagogiques, pas des mesures métier.
 
-## 9. Limites
+## 10. Limites
 - Entraînement et évaluation sur deux parties du même fichier de test : il n'existe
   pas de jeu entièrement inédit. Amélioration possible : prédictions hors échantillon
   des Agents 1 et 2 sur le fichier d'entraînement.
@@ -103,15 +111,15 @@ hypothèses pédagogiques, pas des mesures métier.
   lignes très informatif ; le split `block` est un stress-test, pas une solution.
 - Simulation jouet : hôtes fictifs, coûts supposés.
 
-## 10. Reproduire
+## 11. Reproduire
 ```bash
-python -m src.train_agent3 --agent2 data/agent2_results.csv --test data/UNSW_NB15_testing-set.csv
-python -m src.train_agent3 --agent2 data/agent2_results.csv --test data/UNSW_NB15_testing-set.csv --feature_set agents --tag agents --out data/agent3_results.csv
-python -m src.train_agent3 --agent2 data/agent2_results.csv --test data/UNSW_NB15_testing-set.csv --split block --tag block --out data/agent3_results.csv
+python -m src.train_agent3 --agent2 outputs/agent2_results.csv --test data/raw/UNSW_NB15_testing-set.csv
+python -m src.train_agent3 --agent2 outputs/agent2_results.csv --test data/raw/UNSW_NB15_testing-set.csv --feature_set agents --tag agents --out outputs/agent3_results.csv
+python -m src.train_agent3 --agent2 outputs/agent2_results.csv --test data/raw/UNSW_NB15_testing-set.csv --split block --tag block --out outputs/agent3_results.csv
 ```
 Métriques brutes : `docs/agent3_metrics.json`, `docs/agent3_metrics_agents.json`,
 `docs/agent3_metrics_block.json`. Règles de l'arbre : `docs/agent3_tree_rules.txt`.
 
-## 11. Référence
+## 12. Référence
 Moustafa, N. et Slay, J., « UNSW-NB15: a comprehensive data set for network intrusion
 detection systems », MilCIS, 2015.

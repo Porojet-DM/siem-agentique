@@ -3,7 +3,7 @@ Agent 3 - end-to-end demo (Agent 1 -> Agent 2 -> Agent 3 -> simulated response).
 
 Run from the repository root, after src.train_agent3 has produced the model:
 
-    python demo/agent3_demo.py --test data/UNSW_NB15_testing-set.csv --n 15
+    python demo/agent3_demo.py --test data/raw/UNSW_NB15_testing-set.csv --n 15
 
 It replays a few network events through the model and prints, for each one, what
 the two first agents said, what Agent 3 decides and which response is simulated.
@@ -27,8 +27,8 @@ from src.simulation.response import ResponseSimulator  # noqa: E402
 
 def parse_args():
     p = argparse.ArgumentParser()
-    p.add_argument("--agent2", default="data/agent2_results.csv")
-    p.add_argument("--test", default="data/UNSW_NB15_testing-set.csv")
+    p.add_argument("--agent2", default="outputs/agent2_results.csv")
+    p.add_argument("--test", default="data/raw/UNSW_NB15_testing-set.csv")
     p.add_argument("--model", default="saved_models/agent3_decision_tree.joblib")
     p.add_argument("--n", type=int, default=15, help="number of events to replay")
     p.add_argument("--delay", type=float, default=0.0, help="seconds between events (live effect)")

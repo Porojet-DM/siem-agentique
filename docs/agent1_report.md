@@ -34,7 +34,7 @@ devra confirmer.
 
 ## 4. Reproduire
 ```bash
-python -m src.main --train data/UNSW_NB15_training-set.csv --test data/UNSW_NB15_testing-set.csv
+python -m src.main --train data/raw/UNSW_NB15_training-set.csv --test data/raw/UNSW_NB15_testing-set.csv
 ```
 Métriques brutes : `docs/agent1_metrics.json`. Chaîne complète : `python -m src.run_pipeline`.
 

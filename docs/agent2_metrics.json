@@ -54,5 +54,5 @@
     ]
   },
   "model": "saved_models/agent2_gru.keras",
-  "output": "data/agent2_results.csv"
+  "output": "outputs/agent2_results.csv"
 }

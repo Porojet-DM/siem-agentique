@@ -2,7 +2,7 @@
 
 Deux rôles :
   1. Entraîner GaussianNB et LogisticRegression sur UNSW-NB15, produire
-     `data/agent1_results.csv` et sauvegarder un bundle réutilisable
+     `outputs/agent1_results.csv` et sauvegarder un bundle réutilisable
      (modèle + encodeur + scaler).
   2. Offrir une fonction `predict_agent1` pour traiter de NOUVEAUX événements,
      sans réentraînement.
@@ -10,8 +10,8 @@ Deux rôles :
 Exécution depuis la racine du dépôt :
 
     python -m src.main \
-        --train data/UNSW_NB15_training-set.csv \
-        --test  data/UNSW_NB15_testing-set.csv
+        --train data/raw/UNSW_NB15_training-set.csv \
+        --test  data/raw/UNSW_NB15_testing-set.csv
 """
 
 import argparse
@@ -35,9 +35,9 @@ SEED = 42
 
 def parse_args(argv=None):
     p = argparse.ArgumentParser(description="Entraînement de l'Agent 1")
-    p.add_argument("--train", default="data/UNSW_NB15_training-set.csv")
-    p.add_argument("--test", default="data/UNSW_NB15_testing-set.csv")
-    p.add_argument("--out", default="data/agent1_results.csv")
+    p.add_argument("--train", default="data/raw/UNSW_NB15_training-set.csv")
+    p.add_argument("--test", default="data/raw/UNSW_NB15_testing-set.csv")
+    p.add_argument("--out", default="outputs/agent1_results.csv")
     p.add_argument("--model_out", default="saved_models/agent1_logistic_regression.joblib")
     p.add_argument("--metrics_out", default="docs/agent1_metrics.json")
     return p.parse_args(argv)
@@ -51,7 +51,7 @@ def _split(raw, with_label=True):
     return X, y
 
 
-def train_agent1(train_path, test_path, out="data/agent1_results.csv",
+def train_agent1(train_path, test_path, out="outputs/agent1_results.csv",
                  model_out="saved_models/agent1_logistic_regression.joblib",
                  metrics_out="docs/agent1_metrics.json"):
     """Entraîne les deux modèles, écrit les résultats et sauvegarde le bundle LR."""

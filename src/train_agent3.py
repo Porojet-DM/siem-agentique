@@ -6,8 +6,8 @@ hold-out, simule les réponses et écrit tous les artefacts du rapport.
 Exécution depuis la racine du dépôt :
 
     python -m src.train_agent3 \
-        --agent2 data/agent2_results.csv \
-        --test   data/UNSW_NB15_testing-set.csv
+        --agent2 outputs/agent2_results.csv \
+        --test   data/raw/UNSW_NB15_testing-set.csv
 
 Options utiles :
   --feature_set agents    seulement les signaux des Agents 1 et 2
@@ -28,6 +28,7 @@ from sklearn.model_selection import train_test_split
 
 from src.agent3_config import ACTIONS, DECISIONS
 from src.models.decision_tree import (
+    explain_decisions,
     explain_tree,
     feature_importances,
     predict_decision_tree,
@@ -51,8 +52,8 @@ from src.simulation.response import ResponseSimulator
 
 def parse_args(argv=None):
     p = argparse.ArgumentParser(description="Entraînement de l'Agent 3")
-    p.add_argument("--agent2", default="data/agent2_results.csv")
-    p.add_argument("--test", default="data/UNSW_NB15_testing-set.csv")
+    p.add_argument("--agent2", default="outputs/agent2_results.csv")
+    p.add_argument("--test", default="data/raw/UNSW_NB15_testing-set.csv")
     p.add_argument("--feature_set", default="full", choices=["agents", "full"])
     p.add_argument("--split", default="random", choices=["random", "block"],
                    help="hold-out aléatoire stratifié ou bloc contigu en fin de fichier")
@@ -61,8 +62,8 @@ def parse_args(argv=None):
     p.add_argument("--no_tune", action="store_true",
                    help="ignore la recherche d'hyper-paramètres")
     p.add_argument("--seed", type=int, default=42)
-    p.add_argument("--out", default="data/agent3_results.csv")
-    p.add_argument("--summary_out", default="data/agent3_simulation_summary.json")
+    p.add_argument("--out", default="outputs/agent3_results.csv")
+    p.add_argument("--summary_out", default="outputs/agent3_simulation_summary.json")
     p.add_argument("--model_out", default="saved_models/agent3_decision_tree.joblib")
     p.add_argument("--docs_dir", default="docs")
     return p.parse_args(argv)
@@ -210,6 +211,7 @@ def main(argv=None):
     split = np.full(len(y), "train", dtype=object)
     split[hold_idx] = "holdout"
     confidence = proba.max(axis=1)
+    reasons = explain_decisions(model, feature_names, X)
 
     results = pd.DataFrame({
         "event_id": np.arange(len(y)),
@@ -221,6 +223,7 @@ def main(argv=None):
         "agent3_prob_isolate": proba[:, 2].round(4),
         "agent3_action": [ACTIONS[d] for d in decisions],
         "agent3_split": split,
+        "agent3_reason": reasons,
     })
     for path in (out, summary_out, model_out):
         os.makedirs(os.path.dirname(path) or ".", exist_ok=True)

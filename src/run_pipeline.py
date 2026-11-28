@@ -3,11 +3,11 @@
 Une seule commande exécute la chaîne complète depuis les deux fichiers UNSW-NB15 :
 
     python -m src.run_pipeline \
-        --train data/UNSW_NB15_training-set.csv \
-        --test  data/UNSW_NB15_testing-set.csv
+        --train data/raw/UNSW_NB15_training-set.csv \
+        --test  data/raw/UNSW_NB15_testing-set.csv
 
 Options :
-  --skip_agent2       réutilise data/agent2_results.csv déjà produit
+  --skip_agent2       réutilise outputs/agent2_results.csv déjà produit
   --ablation_window1  relance aussi l'Agent 2 avec --window 1 (diagnostic)
   --no_tune           arbre sans recherche d'hyper-paramètres
   --window, --epochs, --seed, --test_size
@@ -21,11 +21,11 @@ from src.main import train_agent1
 
 def parse_args(argv=None):
     p = argparse.ArgumentParser(description="Pipeline complet des 3 agents")
-    p.add_argument("--train", default="data/UNSW_NB15_training-set.csv")
-    p.add_argument("--test", default="data/UNSW_NB15_testing-set.csv")
-    p.add_argument("--agent1_out", default="data/agent1_results.csv")
-    p.add_argument("--agent2_out", default="data/agent2_results.csv")
-    p.add_argument("--agent3_out", default="data/agent3_results.csv")
+    p.add_argument("--train", default="data/raw/UNSW_NB15_training-set.csv")
+    p.add_argument("--test", default="data/raw/UNSW_NB15_testing-set.csv")
+    p.add_argument("--agent1_out", default="outputs/agent1_results.csv")
+    p.add_argument("--agent2_out", default="outputs/agent2_results.csv")
+    p.add_argument("--agent3_out", default="outputs/agent3_results.csv")
     p.add_argument("--window", type=int, default=10)
     p.add_argument("--epochs", type=int, default=15)
     p.add_argument("--seed", type=int, default=42)
@@ -71,7 +71,7 @@ def main(argv=None):
                 "--train", args.train,
                 "--test", args.test,
                 "--agent1", args.agent1_out,
-                "--out", "data/agent2_results_window1.csv",
+                "--out", "outputs/agent2_results_window1.csv",
                 "--metrics_out", "docs/agent2_metrics_window1.json",
                 "--window", "1",
                 "--epochs", str(args.epochs),

@@ -52,17 +52,37 @@ temporel réel. Le score de 98.55 % doit être lu avec cette réserve.
 
 ## 6. Reproduire
 ```bash
-python -m src.train_agent2 --train data/UNSW_NB15_training-set.csv --test data/UNSW_NB15_testing-set.csv --agent1 data/agent1_results.csv
-python -m src.train_agent2 --train data/UNSW_NB15_training-set.csv --test data/UNSW_NB15_testing-set.csv --agent1 data/agent1_results.csv --window 1 --out data/agent2_results_window1.csv --metrics_out docs/agent2_metrics_window1.json
+python -m src.train_agent2 --train data/raw/UNSW_NB15_training-set.csv --test data/raw/UNSW_NB15_testing-set.csv --agent1 outputs/agent1_results.csv
+python -m src.train_agent2 --train data/raw/UNSW_NB15_training-set.csv --test data/raw/UNSW_NB15_testing-set.csv --agent1 outputs/agent1_results.csv --window 1 --out outputs/agent2_results_window1.csv --metrics_out docs/agent2_metrics_window1.json
 ```
 Métriques brutes : `docs/agent2_metrics.json` et `docs/agent2_metrics_window1.json`.
 
-## 7. Limites
+## 7. Contrôles complémentaires (détails dans `docs/robustness_report.md`)
+
+Trois tests ont été ajoutés après la revue du projet :
+
+| Contrôle | Résultat | Interprétation |
+|---|---:|---|
+| GRU, test mélangé | accuracy 62,57 % au lieu de 98,55 % | chute de 35,98 points : le score dépend massivement de l'ordre du fichier |
+| Random Forest (200 arbres, événements isolés) | accuracy 88,75 % | la non-linéarité explique déjà l'essentiel ; l'effet séquence reste de +9,80 points |
+| Filtrage par l'Agent 1 avant le GRU | 28,85 % d'appels évités, ~37 % de temps gagné | l'Agent 1 est justifié comme filtre rapide, conformément au sujet |
+
+Le catalogue du projet demande explicitement au binôme « Naive Bayes / Régression
+Logistique » un *filtrage rapide de paquets*. L'Agent 1 n'est donc pas gardé pour
+améliorer l'accuracy (la cascade perd 1,25 point face au GRU seul), mais pour éviter
+des inférences GRU coûteuses. Le pipeline actuel appelle encore le GRU sur tout le
+monde : le gain de temps ci-dessus est une mesure de conception, pas une optimisation
+déjà activée.
+
+`python -m src.evaluate_robustness` reproduit ces trois tests.
+
+## 8. Limites
 - Une seule graine (42) ; pas de moyenne sur plusieurs exécutions.
 - Séquences = lignes consécutives, sans identifiant d'hôte ni temps.
 - Seuil fixé à 0,5, non optimisé.
 - Dataset historique (2015), généré en laboratoire.
+- La fenêtre de 10 exploite surtout l'ordre du fichier (voir section 7).
 
-## 8. Référence
+## 9. Référence
 Moustafa, N. et Slay, J., « UNSW-NB15: a comprehensive data set for network intrusion
 detection systems », MilCIS, 2015.

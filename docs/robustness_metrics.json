@@ -1,0 +1,85 @@
+{
+  "seed": 42,
+  "window": 10,
+  "model": "saved_models/agent2_gru.keras",
+  "n_test": 82332,
+  "n_flagged_by_agent1": 58582,
+  "order_check": {
+    "same_label_rate": 0.9999514156271635,
+    "random_baseline": 0.5051207219666717
+  },
+  "gru_original_order": {
+    "name": "GRU - ordre d'origine",
+    "accuracy": 0.9854977408541029,
+    "precision": 0.9813514220903856,
+    "recall": 0.992521838877614,
+    "f1": 0.9869050230313665,
+    "confusion_matrix": [
+      [
+        36145,
+        855
+      ],
+      [
+        339,
+        44993
+      ]
+    ]
+  },
+  "gru_shuffled_test": {
+    "name": "GRU - test melange",
+    "accuracy": 0.6256983918767915,
+    "precision": 0.6151307961990577,
+    "recall": 0.8553780993558634,
+    "f1": 0.7156290082957303,
+    "confusion_matrix": [
+      [
+        12739,
+        24261
+      ],
+      [
+        6556,
+        38776
+      ]
+    ]
+  },
+  "random_forest_isolated_events": {
+    "name": "Random Forest (200 arbres)",
+    "accuracy": 0.8875163970266725,
+    "precision": 0.8409937418464389,
+    "recall": 0.9812273890408542,
+    "f1": 0.9057145475092392,
+    "confusion_matrix": [
+      [
+        28590,
+        8410
+      ],
+      [
+        851,
+        44481
+      ]
+    ]
+  },
+  "cascade_filtered_gru": {
+    "name": "Cascade: GRU appele uniquement sur les evenements signales",
+    "accuracy": 0.9729874168002721,
+    "precision": 0.9811160714285714,
+    "recall": 0.9696020471190329,
+    "f1": 0.9753250787733546,
+    "confusion_matrix": [
+      [
+        36154,
+        846
+      ],
+      [
+        1378,
+        43954
+      ]
+    ]
+  },
+  "latency_seconds": {
+    "gru_all_events": 1.456,
+    "gru_flagged_only": 0.949,
+    "potential_time_saving_pct": 34.83,
+    "calls_avoided_pct": 28.85
+  }
+}

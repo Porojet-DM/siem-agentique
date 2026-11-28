@@ -1,14 +1,14 @@
 """Agent 2 - Behavioral Analysis Agent.
 
 Entraîne un RNN (GRU par défaut), l'évalue seule et en pipeline avec l'Agent 1,
-puis écrit le fichier de passage `data/agent2_results.csv` pour l'Agent 3.
+puis écrit le fichier de passage `outputs/agent2_results.csv` pour l'Agent 3.
 
 Exécution depuis la racine du dépôt :
 
     python -m src.train_agent2 \
-        --train data/UNSW_NB15_training-set.csv \
-        --test  data/UNSW_NB15_testing-set.csv \
-        --agent1 data/agent1_results.csv
+        --train data/raw/UNSW_NB15_training-set.csv \
+        --test  data/raw/UNSW_NB15_testing-set.csv \
+        --agent1 outputs/agent1_results.csv
 
 Ablation recommandée : ajouter `--window 1` pour vérifier si le score vient du
 contexte temporel ou de la non-linéarité du GRU.
@@ -30,10 +30,10 @@ from src.results.evaluation import evaluate_model
 
 def parse_args(argv=None):
     p = argparse.ArgumentParser(description="Entraînement de l'Agent 2")
-    p.add_argument("--train", default="data/UNSW_NB15_training-set.csv")
-    p.add_argument("--test", default="data/UNSW_NB15_testing-set.csv")
-    p.add_argument("--agent1", default="data/agent1_results.csv")
-    p.add_argument("--out", default="data/agent2_results.csv")
+    p.add_argument("--train", default="data/raw/UNSW_NB15_training-set.csv")
+    p.add_argument("--test", default="data/raw/UNSW_NB15_testing-set.csv")
+    p.add_argument("--agent1", default="outputs/agent1_results.csv")
+    p.add_argument("--out", default="outputs/agent2_results.csv")
     p.add_argument("--metrics_out", default="docs/agent2_metrics.json")
     p.add_argument("--cell", default="gru", choices=["simple", "lstm", "gru"])
     p.add_argument("--window", type=int, default=10)
@@ -99,7 +99,10 @@ def main(argv=None):
     model.summary()
 
     os.makedirs("saved_models", exist_ok=True)
-    model_path = f"saved_models/agent2_{args.cell}.keras"
+    # Le nom par défaut reste agent2_<cellule>.keras pour la fenêtre de référence (10).
+    # Les ablations ont leur propre fichier, sinon elles écraseraient le bon modèle.
+    model_path = (f"saved_models/agent2_{args.cell}.keras" if args.window == 10
+                  else f"saved_models/agent2_{args.cell}_w{args.window}.keras")
     callbacks = [
         keras.callbacks.EarlyStopping(monitor="val_loss", patience=3,
                                       restore_best_weights=True),

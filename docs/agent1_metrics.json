@@ -1,7 +1,7 @@
 {
   "dataset": {
-    "train": "data/UNSW_NB15_training-set.csv",
-    "test": "data/UNSW_NB15_testing-set.csv",
+    "train": "data/raw/UNSW_NB15_training-set.csv",
+    "test": "data/raw/UNSW_NB15_testing-set.csv",
     "n_train": 175341,
     "n_test": 82332
   },

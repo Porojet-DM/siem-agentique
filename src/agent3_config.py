@@ -5,7 +5,7 @@ Agent 3 is the last link of the chain:
 
     Flux reseau -> Agent 1 (flux isole) -> Agent 2 (sequence de 10 flux) -> Agent 3 (decision)
 
-It reads `data/agent2_results.csv` (which already contains the outputs of
+It reads `outputs/agent2_results.csv` (which already contains the outputs of
 Agent 1 AND Agent 2) and decides what to do: Monitor, Alert or Isolate.
 """
 
@@ -30,7 +30,7 @@ HIGH_SEVERITY = {"Exploits", "DoS", "Backdoor", "Shellcode", "Worms"}
 MEDIUM_SEVERITY = {"Generic", "Fuzzers", "Reconnaissance", "Analysis"}
 CATEGORY_ALIASES = {"Backdoors": "Backdoor"}   # spelling used in some UNSW-NB15 files
 
-# Columns written by Agent 2 in data/agent2_results.csv (the contract between agents).
+# Columns written by Agent 2 in outputs/agent2_results.csv (the contract between agents).
 AGENT_COLUMNS = [
     "agent1_prediction",
     "agent1_attack_probability",

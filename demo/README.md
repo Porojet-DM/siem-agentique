@@ -4,23 +4,26 @@
 
 ```bash
 python -m src.run_pipeline \
-  --train data/UNSW_NB15_training-set.csv \
-  --test  data/UNSW_NB15_testing-set.csv
+  --train data/raw/UNSW_NB15_training-set.csv \
+  --test  data/raw/UNSW_NB15_testing-set.csv
 ```
 
 L'orchestrateur enchaîne Agent 1 → Agent 2 → Agent 3 et affiche les fichiers produits.
 Ajouter `--ablation_window1` pour relancer l'Agent 2 avec une fenêtre de 1.
+Les contrôles de robustesse sont lancables avec `python -m src.evaluate_robustness`.
 
 ## 2. Rejeu de quelques événements par l'Agent 3
 
 Après entraînement :
 
 ```bash
-python demo/agent3_demo.py --test data/UNSW_NB15_testing-set.csv --n 15
+python demo/agent3_demo.py --test data/raw/UNSW_NB15_testing-set.csv --n 15
 ```
 
 Le script charge le modèle sauvegardé, choisit quelques événements de chaque décision
 et affiche ce que les agents ont dit et la réponse simulée. Aucune action réelle.
+La raison exacte de chaque décision est dans la colonne `agent3_reason` de
+`outputs/agent3_results.csv` (voir `outputs/README.md`).
 
 ## 3. Traitement de nouveaux événements
 
