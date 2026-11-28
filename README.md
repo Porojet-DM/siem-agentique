@@ -74,27 +74,5 @@ siem-agentique/
 ## 7. Technologies
 
 Python, Pandas, NumPy, Scikit-learn, Matplotlib, Seaborn, Google Colab, Visual Studio Code, Git et GitHub.
-## 5. Structure du projet
 
-```text
-siem-agentique/
-├── data/
-│   └── agent1_results.csv
-├── demo/
-├── docs/
-├── notebooks/
-│   └── Agent1_Fast_Detection.ipynb
-├── src/
-│   ├── models/
-│   │   ├── naive_bayes.py
-│   │   └── logistic_regression.py
-│   ├── preprocessing/
-│   │   └── preprocess.py
-│   ├── results/
-│   │   └── evaluation.py
-│   └── main.py
-├── requirements.txt
-├── .gitignore
-└── README.md
-```
 
