@@ -222,9 +222,22 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# UNSW-NB15 large datasets
+# Jeux UNSW-NB15 bruts (à télécharger séparément, voir data/README.md)
 data/UNSW_NB15_training-set.csv
 data/UNSW_NB15_testing-set.csv
 
-# Generated results
+# Artefacts d'expérience (les métriques JSON correspondantes sont versionnées)
 data/agent1_results_from_main.csv
+data/agent2_results_window1.csv
+data/agent3_results_agents.csv
+data/agent3_results_block.csv
+data/agent3_simulation_summary_agents.json
+data/agent3_simulation_summary_block.json
+docs/agent3_tree_rules_agents.txt
+docs/agent3_tree_rules_block.txt
+docs/agent3_confusion_matrix_agents.png
+docs/agent3_tree_agents.png
+docs/agent3_confusion_matrix_block.png
+docs/agent3_tree_block.png
+saved_models/agent3_decision_tree_agents.joblib
+saved_models/agent3_decision_tree_block.joblib

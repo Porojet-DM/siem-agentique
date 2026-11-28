@@ -1,0 +1,43 @@
+{
+  "dataset": {
+    "train": "data/UNSW_NB15_training-set.csv",
+    "test": "data/UNSW_NB15_testing-set.csv",
+    "n_train": 175341,
+    "n_test": 82332
+  },
+  "naive_bayes": {
+    "name": "Agent 1 - Gaussian Naive Bayes",
+    "accuracy": 0.5558592041976388,
+    "precision": 0.9997719238225568,
+    "recall": 0.19339539398217595,
+    "f1": 0.32409752130274855,
+    "confusion_matrix": [
+      [
+        36998,
+        2
+      ],
+      [
+        36565,
+        8767
+      ]
+    ]
+  },
+  "logistic_regression": {
+    "name": "Agent 1 - Logistic Regression",
+    "accuracy": 0.8118107175824709,
+    "precision": 0.7546686695572019,
+    "recall": 0.9752492720374129,
+    "f1": 0.8508959331755105,
+    "confusion_matrix": [
+      [
+        22628,
+        14372
+      ],
+      [
+        1122,
+        44210
+      ]
+    ]
+  },
+  "bundle": "saved_models/agent1_logistic_regression.joblib"
+}

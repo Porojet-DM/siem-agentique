@@ -1,16 +1,21 @@
-"""
-Agent 2 - train and evaluate the RNN, then combine it with Agent 1.
+"""Agent 2 - Behavioral Analysis Agent.
 
-Run from the repository root:
+Entraîne un RNN (GRU par défaut), l'évalue seule et en pipeline avec l'Agent 1,
+puis écrit le fichier de passage `data/agent2_results.csv` pour l'Agent 3.
+
+Exécution depuis la racine du dépôt :
 
     python -m src.train_agent2 \
-        --train "path/UNSW_NB15_training-set.csv" \
-        --test  "path/UNSW_NB15_testing-set.csv" \
-        --agent1 data/agent1_results.csv \
-        --cell gru
+        --train data/UNSW_NB15_training-set.csv \
+        --test  data/UNSW_NB15_testing-set.csv \
+        --agent1 data/agent1_results.csv
+
+Ablation recommandée : ajouter `--window 1` pour vérifier si le score vient du
+contexte temporel ou de la non-linéarité du GRU.
 """
 
 import argparse
+import json
 import os
 
 import numpy as np
@@ -23,28 +28,48 @@ from src.models.rnn_model import build_rnn, predict_rnn
 from src.results.evaluation import evaluate_model
 
 
-def parse_args():
-    p = argparse.ArgumentParser()
-    p.add_argument("--train", required=True)
-    p.add_argument("--test", required=True)
+def parse_args(argv=None):
+    p = argparse.ArgumentParser(description="Entraînement de l'Agent 2")
+    p.add_argument("--train", default="data/UNSW_NB15_training-set.csv")
+    p.add_argument("--test", default="data/UNSW_NB15_testing-set.csv")
     p.add_argument("--agent1", default="data/agent1_results.csv")
     p.add_argument("--out", default="data/agent2_results.csv")
+    p.add_argument("--metrics_out", default="docs/agent2_metrics.json")
     p.add_argument("--cell", default="gru", choices=["simple", "lstm", "gru"])
     p.add_argument("--window", type=int, default=10)
     p.add_argument("--epochs", type=int, default=15)
     p.add_argument("--batch", type=int, default=256)
     p.add_argument("--threshold", type=float, default=0.5)
     p.add_argument("--val_fraction", type=float, default=0.15)
-    return p.parse_args()
+    p.add_argument("--seed", type=int, default=42)
+    return p.parse_args(argv)
 
 
-def main():
-    args = parse_args()
-    keras.utils.set_random_seed(42)
+def data_quality(train_raw, test_raw):
+    """Duplications internes et recouvrement train/test (hors identifiant/labels)."""
+    cols = [c for c in test_raw.columns
+            if c not in ("id", "label", "attack_cat")]
+    tr = train_raw[cols]
+    te = test_raw[cols]
+    overlap = pd.merge(tr.drop_duplicates(), te.drop_duplicates(),
+                       how="inner").shape[0]
+    return {
+        "duplicates_in_train": int(tr.duplicated().sum()),
+        "duplicates_in_test": int(te.duplicated().sum()),
+        "identical_rows_shared_train_test": int(overlap),
+    }
 
-    # 1) Load data and apply EXACTLY the same preprocessing as Agent 1 ----------
-    train = pd.read_csv(args.train).drop(columns=["id", "attack_cat"])
-    test = pd.read_csv(args.test).drop(columns=["id", "attack_cat"])
+
+def main(argv=None):
+    args = parse_args(argv)
+    keras.utils.set_random_seed(args.seed)
+    np.random.seed(args.seed)
+
+    # 1) Chargement et même préprocessing que l'Agent 1 -------------------------
+    train_raw = pd.read_csv(args.train)
+    test_raw = pd.read_csv(args.test)
+    train = train_raw.drop(columns=["id", "attack_cat"])
+    test = test_raw.drop(columns=["id", "attack_cat"])
 
     X_train = train.drop(columns=["label"])
     y_train = train["label"].values
@@ -55,20 +80,21 @@ def main():
     n_features = X_train_s.shape[1]
     print("Features per event:", n_features)
 
-    # Does the row order of the files carry information?
-    check_order(y_train, "train")
-    check_order(y_test, "test")
+    # 2) Diagnostics sur l'ordre des lignes et les doublons ---------------------
+    same_train, baseline_train = check_order(y_train, "train")
+    same_test, baseline_test = check_order(y_test, "test")
+    quality = data_quality(train_raw, test_raw)
+    print("Data quality:", quality)
 
-    # 2) Validation split: the LAST rows of train, not a random split.
-    #    Windows overlap, so a random split would leak almost-identical
-    #    windows between train and validation.
+    # 3) Validation : les DERNIÈRES lignes, pas un tirage aléatoire -------------
     split = int(len(X_train_s) * (1 - args.val_fraction))
     train_gen = WindowGenerator(X_train_s[:split], y_train[:split],
-                                args.window, args.batch, shuffle=True)
+                                args.window, args.batch, shuffle=True,
+                                seed=args.seed)
     val_gen = WindowGenerator(X_train_s[split:], y_train[split:],
                               args.window, args.batch)
 
-    # 3) Build and train ---------------------------------------------------------
+    # 4) Modèle -----------------------------------------------------------------
     model = build_rnn(args.window, n_features, cell=args.cell)
     model.summary()
 
@@ -83,24 +109,24 @@ def main():
     model.fit(train_gen, validation_data=val_gen, epochs=args.epochs,
               callbacks=callbacks, verbose=2)
 
-    # 4) Evaluate the RNN alone on the test set ----------------------------------
+    # 5) RNN seul sur le jeu de test --------------------------------------------
     test_gen = WindowGenerator(X_test_s, None, args.window, args.batch)
     rnn_pred, rnn_prob = predict_rnn(model, test_gen, args.threshold)
-    evaluate_model(y_test, rnn_pred, f"Agent 2 - {args.cell.upper()} alone")
+    rnn_metrics = evaluate_model(y_test, rnn_pred, f"Agent 2 - {args.cell.upper()} alone")
 
-    # 5) Pipeline: Agent 1 flags -> Agent 2 confirms -----------------------------
+    # 6) Pipeline : l'Agent 1 signale, l'Agent 2 confirme ------------------------
     agent1 = pd.read_csv(args.agent1)
     if len(agent1) != len(y_test):
         raise ValueError(
-            f"agent1_results.csv has {len(agent1)} rows but the test set has "
-            f"{len(y_test)}: they must be the same test set, in the same order."
+            f"{args.agent1} has {len(agent1)} rows but the test set has "
+            f"{len(y_test)}: same test set and same order required."
         )
-    flagged = (agent1["prediction"] == "Attack").values
+    flagged = (agent1["prediction"] == "Attack").to_numpy()
     confirmed = flagged & (rnn_pred == 1)
-    evaluate_model(y_test, confirmed.astype(int),
-                   "Pipeline: Agent 1 flags AND Agent 2 confirms")
+    pipeline_metrics = evaluate_model(
+        y_test, confirmed.astype(int), "Pipeline: Agent 1 flags AND Agent 2 confirms")
 
-    # 6) Hand-off file for Agent 3 (Decision Tree) -------------------------------
+    # 7) Fichier de passage pour l'Agent 3 --------------------------------------
     results = pd.DataFrame({
         "agent1_prediction": agent1["prediction"],
         "agent1_attack_probability": agent1["attack_probability"],
@@ -108,8 +134,37 @@ def main():
         "agent2_attack_probability": rnn_prob,
         "confirmed_attack": confirmed,
     })
+    os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
     results.to_csv(args.out, index=False)
-    print(f"\nSaved {args.out} ({len(results)} rows) for Agent 3.")
+
+    metrics = {
+        "cell": args.cell,
+        "window": args.window,
+        "epochs": args.epochs,
+        "batch": args.batch,
+        "threshold": args.threshold,
+        "val_fraction": args.val_fraction,
+        "seed": args.seed,
+        "n_train": int(len(X_train_s)),
+        "n_test": int(len(X_test_s)),
+        "order_check": {
+            "train_same_label_rate": float(same_train),
+            "train_random_baseline": float(baseline_train),
+            "test_same_label_rate": float(same_test),
+            "test_random_baseline": float(baseline_test),
+        },
+        "data_quality": quality,
+        "rnn_alone": rnn_metrics,
+        "pipeline_agent1_and_agent2": pipeline_metrics,
+        "model": model_path,
+        "output": args.out,
+    }
+    os.makedirs(os.path.dirname(args.metrics_out) or ".", exist_ok=True)
+    with open(args.metrics_out, "w", encoding="utf-8") as f:
+        json.dump(metrics, f, indent=2, ensure_ascii=False)
+
+    print(f"\nSaved {args.out}, {args.metrics_out} and {model_path}.")
+    return metrics
 
 
 if __name__ == "__main__":

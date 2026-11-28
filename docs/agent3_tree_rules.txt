@@ -1,0 +1,370 @@
+|--- a2_attack_prob <= 0.58
+|   |--- a2_attack_prob <= 0.31
+|   |   |--- a2_attack_prob <= 0.15
+|   |   |   |--- a2_attack_prob <= 0.09
+|   |   |   |   |--- a2_attack_prob <= 0.01
+|   |   |   |   |   |--- a1_attack_prob <= 0.62
+|   |   |   |   |   |   |--- sbytes <= 51.00
+|   |   |   |   |   |   |   |--- class: Monitor
+|   |   |   |   |   |   |--- sbytes >  51.00
+|   |   |   |   |   |   |   |--- class: Monitor
+|   |   |   |   |   |--- a1_attack_prob >  0.62
+|   |   |   |   |   |   |--- a1_attack_prob <= 0.63
+|   |   |   |   |   |   |   |--- class: Monitor
+|   |   |   |   |   |   |--- a1_attack_prob >  0.63
+|   |   |   |   |   |   |   |--- sbytes <= 194.00
+|   |   |   |   |   |   |   |   |--- class: Monitor
+|   |   |   |   |   |   |   |--- sbytes >  194.00
+|   |   |   |   |   |   |   |   |--- class: Monitor
+|   |   |   |   |--- a2_attack_prob >  0.01
+|   |   |   |   |   |--- dbytes <= 1445.00
+|   |   |   |   |   |   |--- a2_attack_prob <= 0.01
+|   |   |   |   |   |   |   |--- class: Monitor
+|   |   |   |   |   |   |--- a2_attack_prob >  0.01
+|   |   |   |   |   |   |   |--- dload <= 22104.37
+|   |   |   |   |   |   |   |   |--- class: Monitor
+|   |   |   |   |   |   |   |--- dload >  22104.37
+|   |   |   |   |   |   |   |   |--- class: Monitor
+|   |   |   |   |   |--- dbytes >  1445.00
+|   |   |   |   |   |   |--- class: Monitor
+|   |   |   |--- a2_attack_prob >  0.09
+|   |   |   |   |--- dbytes <= 1355.00
+|   |   |   |   |   |--- ct_srv_dst <= 8.50
+|   |   |   |   |   |   |--- a2_attack_prob <= 0.09
+|   |   |   |   |   |   |   |--- class: Monitor
+|   |   |   |   |   |   |--- a2_attack_prob >  0.09
+|   |   |   |   |   |   |   |--- sbytes <= 3603.00
+|   |   |   |   |   |   |   |   |--- class: Monitor
+|   |   |   |   |   |   |   |--- sbytes >  3603.00
+|   |   |   |   |   |   |   |   |--- class: Monitor
+|   |   |   |   |   |--- ct_srv_dst >  8.50
+|   |   |   |   |   |   |--- prob_gap <= 0.51
+|   |   |   |   |   |   |   |--- class: Monitor
+|   |   |   |   |   |   |--- prob_gap >  0.51
+|   |   |   |   |   |   |   |--- class: Monitor
+|   |   |   |   |--- dbytes >  1355.00
+|   |   |   |   |   |--- class: Monitor
+|   |   |--- a2_attack_prob >  0.15
+|   |   |   |--- prob_mean <= 0.34
+|   |   |   |   |--- class: Monitor
+|   |   |   |--- prob_mean >  0.34
+|   |   |   |   |--- ct_srv_dst <= 6.50
+|   |   |   |   |   |--- prob_gap <= 0.35
+|   |   |   |   |   |   |--- rate <= 17.70
+|   |   |   |   |   |   |   |--- class: Monitor
+|   |   |   |   |   |   |--- rate >  17.70
+|   |   |   |   |   |   |   |--- class: Monitor
+|   |   |   |   |   |--- prob_gap >  0.35
+|   |   |   |   |   |   |--- dbytes <= 1385.00
+|   |   |   |   |   |   |   |--- dbytes <= 703.00
+|   |   |   |   |   |   |   |   |--- class: Monitor
+|   |   |   |   |   |   |   |--- dbytes >  703.00
+|   |   |   |   |   |   |   |   |--- class: Monitor
+|   |   |   |   |   |   |--- dbytes >  1385.00
+|   |   |   |   |   |   |   |--- class: Monitor
+|   |   |   |   |--- ct_srv_dst >  6.50
+|   |   |   |   |   |--- dload <= 4423.59
+|   |   |   |   |   |   |--- a2_attack_prob <= 0.21
+|   |   |   |   |   |   |   |--- class: Monitor
+|   |   |   |   |   |   |--- a2_attack_prob >  0.21
+|   |   |   |   |   |   |   |--- class: Monitor
+|   |   |   |   |   |--- dload >  4423.59
+|   |   |   |   |   |   |--- class: Alert
+|   |--- a2_attack_prob >  0.31
+|   |   |--- ct_srv_dst <= 5.50
+|   |   |   |--- a1_attack_prob <= 0.52
+|   |   |   |   |--- class: Isolate
+|   |   |   |--- a1_attack_prob >  0.52
+|   |   |   |   |--- prob_gap <= 0.27
+|   |   |   |   |   |--- ct_srv_src <= 4.50
+|   |   |   |   |   |   |--- spkts <= 11.00
+|   |   |   |   |   |   |   |--- sinpkt <= 59.75
+|   |   |   |   |   |   |   |   |--- class: Monitor
+|   |   |   |   |   |   |   |--- sinpkt >  59.75
+|   |   |   |   |   |   |   |   |--- class: Monitor
+|   |   |   |   |   |   |--- spkts >  11.00
+|   |   |   |   |   |   |   |--- dbytes <= 731.00
+|   |   |   |   |   |   |   |   |--- class: Monitor
+|   |   |   |   |   |   |   |--- dbytes >  731.00
+|   |   |   |   |   |   |   |   |--- class: Alert
+|   |   |   |   |   |--- ct_srv_src >  4.50
+|   |   |   |   |   |   |--- sinpkt <= 83.00
+|   |   |   |   |   |   |   |--- class: Monitor
+|   |   |   |   |   |   |--- sinpkt >  83.00
+|   |   |   |   |   |   |   |--- class: Alert
+|   |   |   |   |--- prob_gap >  0.27
+|   |   |   |   |   |--- dload <= 9191.21
+|   |   |   |   |   |   |--- sbytes <= 117.00
+|   |   |   |   |   |   |   |--- a1_attack_prob <= 0.83
+|   |   |   |   |   |   |   |   |--- class: Monitor
+|   |   |   |   |   |   |   |--- a1_attack_prob >  0.83
+|   |   |   |   |   |   |   |   |--- class: Monitor
+|   |   |   |   |   |   |--- sbytes >  117.00
+|   |   |   |   |   |   |   |--- dur <= 1.03
+|   |   |   |   |   |   |   |   |--- class: Monitor
+|   |   |   |   |   |   |   |--- dur >  1.03
+|   |   |   |   |   |   |   |   |--- class: Monitor
+|   |   |   |   |   |--- dload >  9191.21
+|   |   |   |   |   |   |--- class: Monitor
+|   |   |--- ct_srv_dst >  5.50
+|   |   |   |--- prob_mean <= 0.57
+|   |   |   |   |--- ct_srv_src <= 9.50
+|   |   |   |   |   |--- class: Alert
+|   |   |   |   |--- ct_srv_src >  9.50
+|   |   |   |   |   |--- prob_gap <= 0.15
+|   |   |   |   |   |   |--- class: Alert
+|   |   |   |   |   |--- prob_gap >  0.15
+|   |   |   |   |   |   |--- class: Alert
+|   |   |   |--- prob_mean >  0.57
+|   |   |   |   |--- class: Monitor
+|--- a2_attack_prob >  0.58
+|   |--- proto_udp <= 0.50
+|   |   |--- prob_mean <= 0.94
+|   |   |   |--- sttl <= 158.00
+|   |   |   |   |--- ct_srv_dst <= 3.50
+|   |   |   |   |   |--- a2_attack_prob <= 0.93
+|   |   |   |   |   |   |--- dbytes <= 1425.00
+|   |   |   |   |   |   |   |--- a1_attack_prob <= 0.74
+|   |   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |   |   |   |--- a1_attack_prob >  0.74
+|   |   |   |   |   |   |   |   |--- class: Monitor
+|   |   |   |   |   |   |--- dbytes >  1425.00
+|   |   |   |   |   |   |   |--- ct_src_ltm <= 2.50
+|   |   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |   |   |   |--- ct_src_ltm >  2.50
+|   |   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |   |--- a2_attack_prob >  0.93
+|   |   |   |   |   |   |--- sinpkt <= 223.55
+|   |   |   |   |   |   |   |--- sbytes <= 1036.00
+|   |   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |   |   |   |--- sbytes >  1036.00
+|   |   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |   |   |--- sinpkt >  223.55
+|   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |--- ct_srv_dst >  3.50
+|   |   |   |   |   |--- dbytes <= 1371.00
+|   |   |   |   |   |   |--- prob_mean <= 0.69
+|   |   |   |   |   |   |   |--- class: Alert
+|   |   |   |   |   |   |--- prob_mean >  0.69
+|   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |   |--- dbytes >  1371.00
+|   |   |   |   |   |   |--- ct_dst_ltm <= 2.50
+|   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |   |   |--- ct_dst_ltm >  2.50
+|   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |--- sttl >  158.00
+|   |   |   |   |--- ct_srv_dst <= 2.50
+|   |   |   |   |   |--- sload <= 6928.26
+|   |   |   |   |   |   |--- sbytes <= 597.00
+|   |   |   |   |   |   |   |--- sbytes <= 533.00
+|   |   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |   |   |   |--- sbytes >  533.00
+|   |   |   |   |   |   |   |   |--- class: Alert
+|   |   |   |   |   |   |--- sbytes >  597.00
+|   |   |   |   |   |   |   |--- dbytes <= 668.00
+|   |   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |   |   |   |--- dbytes >  668.00
+|   |   |   |   |   |   |   |   |--- class: Alert
+|   |   |   |   |   |--- sload >  6928.26
+|   |   |   |   |   |   |--- dbytes <= 608.00
+|   |   |   |   |   |   |   |--- a2_attack_prob <= 0.83
+|   |   |   |   |   |   |   |   |--- class: Monitor
+|   |   |   |   |   |   |   |--- a2_attack_prob >  0.83
+|   |   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |   |   |--- dbytes >  608.00
+|   |   |   |   |   |   |   |--- dload <= 6190.68
+|   |   |   |   |   |   |   |   |--- class: Alert
+|   |   |   |   |   |   |   |--- dload >  6190.68
+|   |   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |--- ct_srv_dst >  2.50
+|   |   |   |   |   |--- ct_srv_src <= 2.50
+|   |   |   |   |   |   |--- dinpkt <= 88.85
+|   |   |   |   |   |   |   |--- ct_srv_src <= 1.50
+|   |   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |   |   |   |--- ct_srv_src >  1.50
+|   |   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |   |   |--- dinpkt >  88.85
+|   |   |   |   |   |   |   |--- sbytes <= 586.00
+|   |   |   |   |   |   |   |   |--- class: Alert
+|   |   |   |   |   |   |   |--- sbytes >  586.00
+|   |   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |   |--- ct_srv_src >  2.50
+|   |   |   |   |   |   |--- a1_attack_prob <= 0.89
+|   |   |   |   |   |   |   |--- dbytes <= 944.00
+|   |   |   |   |   |   |   |   |--- class: Alert
+|   |   |   |   |   |   |   |--- dbytes >  944.00
+|   |   |   |   |   |   |   |   |--- class: Alert
+|   |   |   |   |   |   |--- a1_attack_prob >  0.89
+|   |   |   |   |   |   |   |--- class: Monitor
+|   |   |--- prob_mean >  0.94
+|   |   |   |--- ct_srv_src <= 9.50
+|   |   |   |   |--- sttl <= 158.50
+|   |   |   |   |   |--- dload <= 344544.72
+|   |   |   |   |   |   |--- sbytes <= 1117.00
+|   |   |   |   |   |   |   |--- sinpkt <= 20.73
+|   |   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |   |   |   |--- sinpkt >  20.73
+|   |   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |   |   |--- sbytes >  1117.00
+|   |   |   |   |   |   |   |--- spkts <= 11.00
+|   |   |   |   |   |   |   |   |--- class: Alert
+|   |   |   |   |   |   |   |--- spkts >  11.00
+|   |   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |   |--- dload >  344544.72
+|   |   |   |   |   |   |--- sload <= 30424.65
+|   |   |   |   |   |   |   |--- sload <= 11740.22
+|   |   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |   |   |   |--- sload >  11740.22
+|   |   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |   |   |--- sload >  30424.65
+|   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |--- sttl >  158.50
+|   |   |   |   |   |--- dinpkt <= 32.38
+|   |   |   |   |   |   |--- sinpkt <= 0.01
+|   |   |   |   |   |   |   |--- a2_attack_prob <= 1.00
+|   |   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |   |   |   |--- a2_attack_prob >  1.00
+|   |   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |   |   |--- sinpkt >  0.01
+|   |   |   |   |   |   |   |--- ct_srv_dst <= 1.50
+|   |   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |   |   |   |--- ct_srv_dst >  1.50
+|   |   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |   |--- dinpkt >  32.38
+|   |   |   |   |   |   |--- sbytes <= 859.00
+|   |   |   |   |   |   |   |--- dload <= 4844.75
+|   |   |   |   |   |   |   |   |--- class: Alert
+|   |   |   |   |   |   |   |--- dload >  4844.75
+|   |   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |   |   |--- sbytes >  859.00
+|   |   |   |   |   |   |   |--- ct_srv_dst <= 2.50
+|   |   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |   |   |   |--- ct_srv_dst >  2.50
+|   |   |   |   |   |   |   |   |--- class: Alert
+|   |   |   |--- ct_srv_src >  9.50
+|   |   |   |   |--- sbytes <= 190.00
+|   |   |   |   |   |--- ct_srv_dst <= 11.00
+|   |   |   |   |   |   |--- prob_gap <= 0.00
+|   |   |   |   |   |   |   |--- prob_mean <= 1.00
+|   |   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |   |   |   |--- prob_mean >  1.00
+|   |   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |   |   |--- prob_gap >  0.00
+|   |   |   |   |   |   |   |--- a2_attack_prob <= 1.00
+|   |   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |   |   |   |--- a2_attack_prob >  1.00
+|   |   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |   |--- ct_srv_dst >  11.00
+|   |   |   |   |   |   |--- prob_mean <= 1.00
+|   |   |   |   |   |   |   |--- prob_mean <= 1.00
+|   |   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |   |   |   |--- prob_mean >  1.00
+|   |   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |   |   |--- prob_mean >  1.00
+|   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |--- sbytes >  190.00
+|   |   |   |   |   |--- ct_srv_dst <= 3.50
+|   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |   |--- ct_srv_dst >  3.50
+|   |   |   |   |   |   |--- prob_gap <= 0.00
+|   |   |   |   |   |   |   |--- prob_gap <= 0.00
+|   |   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |   |   |   |--- prob_gap >  0.00
+|   |   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |   |   |--- prob_gap >  0.00
+|   |   |   |   |   |   |   |--- ct_srv_src <= 14.50
+|   |   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |   |   |   |--- ct_srv_src >  14.50
+|   |   |   |   |   |   |   |   |--- class: Isolate
+|   |--- proto_udp >  0.50
+|   |   |--- sbytes <= 169.00
+|   |   |   |--- sload <= 3967695.71
+|   |   |   |   |--- rate <= 1.43
+|   |   |   |   |   |--- class: Isolate
+|   |   |   |   |--- rate >  1.43
+|   |   |   |   |   |--- a2_attack_prob <= 1.00
+|   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |   |--- a2_attack_prob >  1.00
+|   |   |   |   |   |   |--- class: Isolate
+|   |   |   |--- sload >  3967695.71
+|   |   |   |   |--- sttl <= 158.00
+|   |   |   |   |   |--- class: Isolate
+|   |   |   |   |--- sttl >  158.00
+|   |   |   |   |   |--- sbytes <= 113.00
+|   |   |   |   |   |   |--- a2_attack_prob <= 0.93
+|   |   |   |   |   |   |   |--- ct_srv_src <= 7.00
+|   |   |   |   |   |   |   |   |--- class: Monitor
+|   |   |   |   |   |   |   |--- ct_srv_src >  7.00
+|   |   |   |   |   |   |   |   |--- class: Alert
+|   |   |   |   |   |   |--- a2_attack_prob >  0.93
+|   |   |   |   |   |   |   |--- ct_srv_dst <= 2.50
+|   |   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |   |   |   |--- ct_srv_dst >  2.50
+|   |   |   |   |   |   |   |   |--- class: Alert
+|   |   |   |   |   |--- sbytes >  113.00
+|   |   |   |   |   |   |--- ct_srv_src <= 2.50
+|   |   |   |   |   |   |   |--- sbytes <= 167.00
+|   |   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |   |   |   |--- sbytes >  167.00
+|   |   |   |   |   |   |   |   |--- class: Alert
+|   |   |   |   |   |   |--- ct_srv_src >  2.50
+|   |   |   |   |   |   |   |--- ct_srv_dst <= 2.50
+|   |   |   |   |   |   |   |   |--- class: Alert
+|   |   |   |   |   |   |   |--- ct_srv_dst >  2.50
+|   |   |   |   |   |   |   |   |--- class: Alert
+|   |   |--- sbytes >  169.00
+|   |   |   |--- ct_srv_dst <= 2.50
+|   |   |   |   |--- sbytes <= 996.00
+|   |   |   |   |   |--- ct_srv_dst <= 1.50
+|   |   |   |   |   |   |--- prob_gap <= 0.08
+|   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |   |   |--- prob_gap >  0.08
+|   |   |   |   |   |   |   |--- sbytes <= 546.00
+|   |   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |   |   |   |--- sbytes >  546.00
+|   |   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |   |--- ct_srv_dst >  1.50
+|   |   |   |   |   |   |--- rate <= 105555.55
+|   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |   |   |--- rate >  105555.55
+|   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |--- sbytes >  996.00
+|   |   |   |   |   |--- rate <= 3.32
+|   |   |   |   |   |   |--- class: Alert
+|   |   |   |   |   |--- rate >  3.32
+|   |   |   |   |   |   |--- sbytes <= 1084.00
+|   |   |   |   |   |   |   |--- class: Alert
+|   |   |   |   |   |   |--- sbytes >  1084.00
+|   |   |   |   |   |   |   |--- sbytes <= 2955.00
+|   |   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |   |   |   |--- sbytes >  2955.00
+|   |   |   |   |   |   |   |   |--- class: Alert
+|   |   |   |--- ct_srv_dst >  2.50
+|   |   |   |   |--- ct_srv_src <= 4.50
+|   |   |   |   |   |--- sload <= 351999984.00
+|   |   |   |   |   |   |--- ct_src_ltm <= 1.50
+|   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |   |   |--- ct_src_ltm >  1.50
+|   |   |   |   |   |   |   |--- class: Isolate
+|   |   |   |   |   |--- sload >  351999984.00
+|   |   |   |   |   |   |--- prob_mean <= 0.87
+|   |   |   |   |   |   |   |--- class: Monitor
+|   |   |   |   |   |   |--- prob_mean >  0.87
+|   |   |   |   |   |   |   |--- sbytes <= 1383.00
+|   |   |   |   |   |   |   |   |--- class: Alert
+|   |   |   |   |   |   |   |--- sbytes >  1383.00
+|   |   |   |   |   |   |   |   |--- class: Alert
+|   |   |   |   |--- ct_srv_src >  4.50
+|   |   |   |   |   |--- a1_attack_prob <= 0.86
+|   |   |   |   |   |   |--- sbytes <= 703.00
+|   |   |   |   |   |   |   |--- ct_srv_dst <= 8.00
+|   |   |   |   |   |   |   |   |--- class: Alert
+|   |   |   |   |   |   |   |--- ct_srv_dst >  8.00
+|   |   |   |   |   |   |   |   |--- class: Alert
+|   |   |   |   |   |   |--- sbytes >  703.00
+|   |   |   |   |   |   |   |--- a2_attack_prob <= 0.71
+|   |   |   |   |   |   |   |   |--- class: Alert
+|   |   |   |   |   |   |   |--- a2_attack_prob >  0.71
+|   |   |   |   |   |   |   |   |--- class: Alert
+|   |   |   |   |   |--- a1_attack_prob >  0.86
+|   |   |   |   |   |   |--- class: Alert

@@ -1,0 +1,125 @@
+{
+  "params": {
+    "class_weight": "balanced",
+    "criterion": "gini",
+    "max_depth": 8,
+    "min_samples_leaf": 20
+  },
+  "feature_set": "full",
+  "split": "block",
+  "seed": 42,
+  "test_size": 0.3,
+  "n_train": 57633,
+  "n_holdout": 24699,
+  "agent3_3class": {
+    "name": "Agent 3 - hold-out",
+    "accuracy": 0.9151787521762015,
+    "precision_macro": 0.8298632941875169,
+    "recall_macro": 0.9094889477106598,
+    "f1_macro": 0.8593820036578356,
+    "labels": [
+      "Monitor",
+      "Alert",
+      "Isolate"
+    ],
+    "confusion_matrix": [
+      [
+        15343,
+        674,
+        463
+      ],
+      [
+        40,
+        5192,
+        767
+      ],
+      [
+        27,
+        124,
+        2069
+      ]
+    ],
+    "per_class": {
+      "Monitor": {
+        "precision": 0.9956521739130435,
+        "recall": 0.9310072815533981,
+        "f1-score": 0.9622452179366573,
+        "support": 16480.0
+      },
+      "Alert": {
+        "precision": 0.8667779632721202,
+        "recall": 0.8654775795965994,
+        "f1-score": 0.8661272833430644,
+        "support": 5999.0
+      },
+      "Isolate": {
+        "precision": 0.6271597453773871,
+        "recall": 0.931981981981982,
+        "f1-score": 0.7497735096937851,
+        "support": 2220.0
+      },
+      "accuracy": 0.9151787521762015,
+      "macro avg": {
+        "precision": 0.8298632941875169,
+        "recall": 0.9094889477106598,
+        "f1-score": 0.8593820036578356,
+        "support": 24699.0
+      },
+      "weighted avg": {
+        "precision": 0.9312297446250538,
+        "recall": 0.9151787521762015,
+        "f1-score": 0.9198022574149302,
+        "support": 24699.0
+      }
+    }
+  },
+  "agent3_cost_per_event": 0.2172152718733552,
+  "agent3_critical_errors": {
+    "false_isolation_rate": 0.028094660194174757,
+    "missed_critical_rate": 0.012162162162162163,
+    "missed_attack_rate": 0.00815184328993795
+  },
+  "binary_view_holdout": {
+    "Agent 1 alone": {
+      "accuracy": 0.4911130005263371,
+      "precision": 0.3897841289145637,
+      "recall": 0.9358802774060104,
+      "f1": 0.5503523772045934
+    },
+    "Agent 2 alone": {
+      "accuracy": 0.966395400623507,
+      "precision": 0.9187351241074464,
+      "recall": 0.9862513687796569,
+      "f1": 0.9512967961506865
+    },
+    "Pipeline (Agent 1 AND Agent 2)": {
+      "accuracy": 0.946475565812381,
+      "precision": 0.9143337738796107,
+      "recall": 0.9259033945735491,
+      "f1": 0.9200822149679604
+    },
+    "Agent 3 (decision != Monitor)": {
+      "accuracy": 0.9512530871695211,
+      "precision": 0.8775971579287329,
+      "recall": 0.9918481567100621,
+      "f1": 0.9312314370573452
+    }
+  },
+  "top_feature_importances": {
+    "a2_attack_prob": 0.5625,
+    "proto_udp": 0.2796,
+    "a1_attack_prob": 0.0454,
+    "sttl": 0.0354,
+    "sbytes": 0.0258,
+    "ct_srv_dst": 0.0161,
+    "dur": 0.0149,
+    "ct_srv_src": 0.0071,
+    "dbytes": 0.0044,
+    "dttl": 0.0022,
+    "dinpkt": 0.0019,
+    "sload": 0.0013,
+    "spkts": 0.0011,
+    "prob_mean": 0.0009,
+    "ct_dst_ltm": 0.0007
+  }
+}

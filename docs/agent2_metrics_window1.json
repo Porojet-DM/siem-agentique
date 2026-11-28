@@ -1,0 +1,58 @@
+{
+  "cell": "gru",
+  "window": 1,
+  "epochs": 15,
+  "batch": 256,
+  "threshold": 0.5,
+  "val_fraction": 0.15,
+  "seed": 42,
+  "n_train": 175341,
+  "n_test": 82332,
+  "order_check": {
+    "train_same_label_rate": 0.9533991102999886,
+    "train_random_baseline": 0.5652488523354113,
+    "test_same_label_rate": 0.9999514156271635,
+    "test_random_baseline": 0.5051207219666717
+  },
+  "data_quality": {
+    "duplicates_in_train": 74301,
+    "duplicates_in_test": 28386,
+    "identical_rows_shared_train_test": 1302
+  },
+  "rnn_alone": {
+    "name": "Agent 2 - GRU alone",
+    "accuracy": 0.8296895496283341,
+    "precision": 0.7712889474231449,
+    "recall": 0.9818229947939645,
+    "f1": 0.8639142840505445,
+    "confusion_matrix": [
+      [
+        23802,
+        13198
+      ],
+      [
+        824,
+        44508
+      ]
+    ]
+  },
+  "pipeline_agent1_and_agent2": {
+    "name": "Pipeline: Agent 1 flags AND Agent 2 confirms",
+    "accuracy": 0.8240416848855852,
+    "precision": 0.7711553000334054,
+    "recall": 0.9675505161916527,
+    "f1": 0.8582610141964014,
+    "confusion_matrix": [
+      [
+        23984,
+        13016
+      ],
+      [
+        1471,
+        43861
+      ]
+    ]
+  },
+  "model": "saved_models/agent2_gru.keras",
+  "output": "data/agent2_results_window1.csv"
+}
