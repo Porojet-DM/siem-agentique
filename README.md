@@ -1,146 +1,148 @@
-# SIEM Agentique – Chasse autonome aux cybermenaces
+# SIEM Agentique – Agent 3 : Decision Agent
 
-## 1. Présentation du projet
+Cette branche contient uniquement le travail de l'**Agent 3** (décision par arbre de décision)
+du projet SIEM Agentique de chasse autonome aux cybermenaces.
 
-Ce projet consiste à développer un système SIEM agentique capable de détecter, analyser et répondre aux cybermenaces à l'aide de trois agents intelligents spécialisés.
+## 1. Rôle de l'Agent 3
 
-Le système utilise le dataset UNSW-NB15 pour l'analyse et la détection des activités réseau.
+L'Agent 1 détecte vite (flux isolé), l'Agent 2 confirme ou rejette en regardant une séquence de 10 flux.
+L'Agent 3 est le dernier maillon : à partir de leurs sorties, il **décide de la réponse** à apporter à chaque
+événement réseau et simule cette réponse.
 
-## 2. Architecture du système
-
-Le projet est composé de trois agents :
-
-### Agent 1 – Fast Detection Agent
-- Algorithmes : Gaussian Naive Bayes et Logistic Regression.
-- Classification des activités : Normal ou Attack.
-- Estimation de la probabilité d'une attaque.
-- Évaluation des performances des modèles.
-
-### Agent 2 – Behavioral Analysis Agent
-- Utilisation d'un modèle RNN.
-- Analyse des séquences d'événements réseau.
-- Identification des comportements suspects.
-
-### Agent 3 – Decision Agent
-- Utilisation d'un Decision Tree.
-- Proposition de décisions : Alert, Monitor ou Isolate.
-- Simulation des réponses aux menaces.
-
-## 3. Agent 1 – Fast Detection
-
-Agent 1 est responsable de la détection rapide des cyberattaques.
-
-**Prétraitement :**
-- Suppression des colonnes inutiles.
-- One-Hot Encoding des variables catégorielles.
-- Normalisation avec StandardScaler.
-
-**Modèles utilisés :**
-- Gaussian Naive Bayes.
-- Logistic Regression.
-
-**Métriques d'évaluation :**
-- Accuracy.
-- Precision.
-- Recall.
-- F1-score.
-- Confusion Matrix.
-
-**Résultats obtenus sur le jeu de test :**
-
-| Modèle | Accuracy | Precision | Recall | F1-score |
-|---|---:|---:|---:|---:|
-| Naive Bayes | 55.59% | 99.98% | 19.34% | 32.41% |
-| Logistic Regression | 81.23% | 75.48% | 97.63% | 85.14% |
-
-La Logistic Regression présente actuellement le meilleur résultat global pour la détection des attaques, avec un Recall élevé.
-
-## 4. Agent 2 – Behavioral Analysis
-
-Agent 2 analyse le comportement du trafic réseau à l'aide d'un modèle récurrent (GRU).
-Il confirme ou rejette les alertes générées par l'Agent 1.
-
-**Construction des séquences :**
-- Fenêtre glissante de 10 événements réseau consécutifs.
-- Chaque fenêtre est étiquetée avec le label de son dernier événement.
-- Les 9 premiers événements sont complétés par des zéros (padding) afin que chaque
-  événement ait une fenêtre complète et que l'ordre reste identique à celui de l'Agent 1.
-
-**Prétraitement :**
-- Même prétraitement que l'Agent 1 (One-Hot Encoding + StandardScaler).
-
-**Modèle :**
-- GRU (64 unités) → Dropout (0.3) → Dense (32, ReLU) → Dense (1, Sigmoid).
-- Validation sur les derniers 15 % du jeu d'entraînement (pour éviter la fuite de données
-  entre fenêtres qui se chevauchent).
-- Early Stopping sur la perte de validation.
-
-**Pipeline :**
-Un événement est confirmé comme attaque uniquement si l'Agent 1 l'a signalé
-**et** que l'Agent 2 est d'accord. Le résultat est sauvegardé dans `data/agent2_results.csv`
-pour l'Agent 3.
-
-**Résultats obtenus sur le jeu de test :**
-
-| Modèle | Accuracy | Precision | Recall | F1-score |
-|---|---:|---:|---:|---:|
-| GRU seul | 98.58% | 98.22% | 99.22% | 98.72% |
-| Pipeline (Agent 1 + Agent 2) | 97.39% | 98.20% | 97.04% | 97.61% |
-
-**Exécution :**
-```bash
-python -m src.train_agent2 --train data/UNSW_NB15_training-set.csv --test data/UNSW_NB15_testing-set.csv --agent1 data/agent1_results.csv --cell gru
+```text
+Flux réseau → Agent 1 (flux isolé) → Agent 2 (séquence de 10 flux) → Agent 3 (décision) → réponse simulée
 ```
 
-## 5. Technologies utilisées
+| Décision | Signification | Réponse simulée |
+|---|---|---|
+| `Monitor` | rien à faire, on continue la surveillance | `continue_monitoring` |
+| `Alert` | menace de sévérité moyenne, on prévient l'analyste SOC | `notify_soc` (ticket P2 / P3) |
+| `Isolate` | menace de sévérité élevée, on coupe l'hôte du réseau | `isolate_host` (quarantaine) |
 
-- Python
-- Pandas
-- NumPy
-- Scikit-learn
-- Matplotlib
-- Seaborn
-- Google Colab
-- Visual Studio Code
-- Git et GitHub
+## 2. Lien avec les Agents 1 et 2
 
-## 6. Structure du projet
+L'Agent 3 lit **`data/agent2_results.csv`** (produit par l'Agent 2, disponible dans `main` et dans la branche
+`feature/agent2-rnn`). Ce fichier contient déjà la sortie de l'Agent 1, donc l'Agent 3 n'a pas besoin de
+`agent1_results.csv`.
+
+| Colonne lue | Origine |
+|---|---|
+| `agent1_prediction`, `agent1_attack_probability` | Agent 1 (Logistic Regression) |
+| `agent2_prediction`, `agent2_attack_probability` | Agent 2 (GRU) |
+| `confirmed_attack` | Agent 1 **et** Agent 2 signalent une attaque |
+
+Le fichier de test UNSW-NB15 (mêmes 82 332 lignes, même ordre) apporte en plus le contexte du flux
+(volume, débit, TTL, compteurs de connexions, protocole) et la vérité terrain.
+Si les deux fichiers n'ont pas le même nombre de lignes, le script s'arrête avec un message d'erreur.
+
+## 3. Méthode
+
+- **Cible (politique de réponse)** : trafic normal → `Monitor` ; attaque `Generic`, `Fuzzers`, `Reconnaissance`,
+  `Analysis` → `Alert` ; attaque `Exploits`, `DoS`, `Backdoor`, `Shellcode`, `Worms` → `Isolate`.
+  Cette correspondance est une décision de projet, modifiable dans `src/agent3_config.py`.
+- **Features** : signaux des deux agents (probabilités, drapeaux, accord, écart) + contexte du flux (jeu `full`),
+  ou signaux des agents seuls (jeu `agents`).
+- **Découpage** : les Agents 1 et 2 ont été entraînés sur le fichier d'entraînement, leurs sorties sur le fichier de
+  test sont donc hors échantillon. L'Agent 3 apprend sur 70 % de ce fichier (découpage stratifié) et est évalué sur les
+  30 % restants (hold-out).
+- **Modèle** : `DecisionTreeClassifier` ; profondeur, taille minimale des feuilles, critère et pondération des classes
+  choisis par validation croisée (5 plis, F1 macro). Un arbre est choisi pour sa lisibilité : chaque décision s'explique
+  par une liste de règles (`docs/agent3_tree_rules.txt`).
+- **Évaluation** : accuracy, précision / rappel / F1 macro, matrice de confusion 3 × 3, coût moyen par événement,
+  erreurs critiques (isolation d'un hôte sain, attaque critique seulement « surveillée »), et vue binaire
+  (attaque / pas attaque) comparée à l'Agent 1, à l'Agent 2 et au pipeline sur les mêmes lignes.
+- **Simulation** : `ResponseSimulator` (aucune action réelle) met en quarantaine, ouvre des tickets SOC ou continue la
+  surveillance. Les hôtes sont simulés car UNSW-NB15 ne contient pas d'adresse IP.
+
+## 4. Résultats (jeu de test, hold-out)
+
+Les résultats chiffrés sont écrits par le script dans `docs/agent3_metrics.json` et résumés dans
+`docs/agent3_report.md` après exécution sur le vrai jeu de données.
+
+## 5. Sortie
+
+`data/agent3_results.csv` : 82 332 lignes, dans le même ordre que le jeu de test.
+
+| Colonne | Description |
+|---|---|
+| `event_id` | numéro de ligne dans le jeu de test |
+| `confirmed_attack` | rappel de la sortie de l'Agent 2 |
+| `agent3_decision` | `Monitor` / `Alert` / `Isolate` |
+| `agent3_confidence` | probabilité de la décision retenue |
+| `agent3_prob_monitor`, `agent3_prob_alert`, `agent3_prob_isolate` | probabilité de chaque décision |
+| `agent3_action` | réponse simulée associée |
+| `agent3_split` | `train` ou `holdout` (ligne vue ou non pendant l'entraînement de l'Agent 3) |
+
+Autres fichiers produits : `data/agent3_simulation_summary.json`, `saved_models/agent3_decision_tree.joblib`,
+`docs/agent3_metrics.json`, `docs/agent3_tree_rules.txt`, `docs/agent3_confusion_matrix.png`, `docs/agent3_tree.png`.
+
+## 6. Structure de la branche
 
 ```text
 siem-agentique/
 ├── data/
-│   ├── agent1_results.csv
-│   └── agent2_results.csv
+│   ├── agent3_results.csv                 # produit par src/train_agent3.py
+│   └── agent3_simulation_summary.json     # produit par src/train_agent3.py
 ├── demo/
+│   └── agent3_demo.py
 ├── docs/
+│   └── agent3_report.md
 ├── notebooks/
-│   └── Agent1_Fast_Detection.ipynb
+│   └── Agent3_Decision_Agent.ipynb
 ├── saved_models/
-│   └── agent2_gru.keras
+│   └── agent3_decision_tree.joblib        # produit par src/train_agent3.py
 ├── src/
+│   ├── agent3_config.py
 │   ├── models/
-│   │   ├── naive_bayes.py
-│   │   ├── logistic_regression.py
-│   │   └── rnn_model.py
+│   │   └── decision_tree.py
 │   ├── preprocessing/
-│   │   ├── preprocess.py
-│   │   └── sequences.py
+│   │   └── agent3_features.py
 │   ├── results/
-│   │   └── evaluation.py
-│   ├── main.py
-│   └── train_agent2.py
+│   │   ├── agent3_evaluation.py
+│   │   └── evaluation.py                  # fichier de l'Agent 1, utilisé pour la vue binaire
+│   ├── simulation/
+│   │   └── response.py
+│   └── train_agent3.py
+├── tests/
+│   ├── make_fake_unsw.py                  # données SYNTHÉTIQUES, uniquement pour le test
+│   └── test_agent3_smoke.py
 ├── requirements.txt
 ├── .gitignore
 └── README.md
 ```
 
-## 7. Dataset
+## 7. Exécution
 
-Le projet utilise le dataset UNSW-NB15.
+1. Installer les dépendances : `pip install -r requirements.txt`
+2. Placer dans `data/` : `UNSW_NB15_testing-set.csv` (non inclus dans le dépôt) et `agent2_results.csv`
+   (produit par l'Agent 2, disponible dans `main`).
+3. (Optionnel) Vérifier le code sur des données synthétiques : `python -m tests.test_agent3_smoke`
+4. Lancer depuis la racine du dépôt :
 
-Les fichiers CSV originaux sont volumineux et ne sont pas inclus dans le dépôt GitHub. Ils doivent être téléchargés séparément pour reproduire l'entraînement.
+```bash
+python -m src.train_agent3 --agent2 data/agent2_results.csv --test data/UNSW_NB15_testing-set.csv
+```
 
-## 8. Équipe
+   Options : `--feature_set agents` (signaux des agents seuls), `--no_tune` (sans recherche d'hyper-paramètres),
+   `--test_size 0.3`, `--seed 42`.
 
-Projet réalisé par une équipe de trois membres, avec une architecture multi-agents spécialisée dans la détection, l'analyse comportementale et la réponse aux cybermenaces.
+5. Démo de bout en bout :
 
+```bash
+python demo/agent3_demo.py --test data/UNSW_NB15_testing-set.csv --n 15
+```
+
+Le notebook `notebooks/Agent3_Decision_Agent.ipynb` reproduit la même démarche pas à pas.
+
+## 8. Limites
+
+- La cible dépend de la politique de réponse choisie (`src/agent3_config.py`) : ce n'est pas une vérité du dataset.
+- L'Agent 3 est entraîné et évalué sur deux parties du même fichier de test, car les sorties des Agents 1 et 2 n'existent
+  que sur ce fichier. Pour aller plus loin : générer des prédictions hors échantillon (validation croisée) des Agents 1 et 2
+  sur le fichier d'entraînement.
+- Pas d'adresse IP dans UNSW-NB15 : les hôtes de la simulation sont fictifs.
+- Les coûts d'erreur (`COST`) sont des hypothèses pédagogiques.
+
+## 9. Technologies
+
+Python, Pandas, NumPy, Scikit-learn, Matplotlib, Joblib, Git et GitHub.

@@ -228,3 +228,6 @@ data/UNSW_NB15_testing-set.csv
 
 # Generated results
 data/agent1_results_from_main.csv
+
+# Fourni par l'Agent 2 (branche feature/agent2-rnn ou main), non recopie dans la branche Agent 3
+data/agent2_results.csv
