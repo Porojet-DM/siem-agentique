@@ -241,3 +241,6 @@ docs/agent3_tree_block.png
 saved_models/agent3_decision_tree_agents.joblib
 saved_models/agent3_decision_tree_block.joblib
 saved_models/agent2_*_w*.keras
+
+# Payload intermédiaire du dashboard (régénéré par src/make_dashboard.py)
+outputs/dashboard_data.json
