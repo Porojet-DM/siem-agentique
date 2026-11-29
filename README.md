@@ -7,7 +7,7 @@ de nouveaux événements sans réentraînement.
 
 ```text
 Flux réseau → Agent 1 (flux isolé) → Agent 2 (séquence de 10 flux) → Agent 3 (décision) → réponse simulée
-                 Logistic Regression        GRU                         Decision Tree
+                Logistic Regression        GRU                         Decision Tree
 ```
 
 ## 1. Résultats obtenus (vrai jeu UNSW-NB15)
@@ -19,28 +19,36 @@ Flux réseau → Agent 1 (flux isolé) → Agent 2 (séquence de 10 flux) → Ag
 | Agent 2 | GRU seul (fenêtre 10) | 98,55 % | 98,14 % | 99,25 % | 98,69 % |
 | Pipeline | Agent 1 + Agent 2 | 97,30 % | 98,11 % | 96,96 % | 97,53 % |
 
-Agent 3 (hold-out 70/30, jeu `full`) : **accuracy 93,51 %**, **F1 macro 92,16 %**,
-coût moyen 0,162, fausse isolation 0,69 %. En vue binaire sur les mêmes lignes, il
-passe le F1 du pipeline de 97,43 % à **98,90 %**.
+L'Agent 3 est maintenant entraîné et évalué selon un protocole sans fuite :
 
-Quatre contrôles sont explicitement documentés dans les rapports :
+- les Agents 1 et 2 produisent des prédictions **hors échantillon** sur les
+  175 341 lignes du train (5 plis stratifiés, `src/make_oof.py`) ;
+- l'Agent 3 apprend sur ces prédictions OOF, **jamais sur le test** ;
+- il est jugé sur les 82 332 lignes du test, également jamais vues pendant son
+  entraînement : **accuracy 93,03 %**, **F1 macro 91,76 %**, coût moyen 0,168,
+  fausse isolation 0,72 %. En vue binaire, le F1 passe de 97,53 % (pipeline)
+  à **98,38 %**.
 
+Contrôles documentés dans les rapports :
+
+- OOF Agent 2 sur le train : 97,18 % ; Agent 2 sur le test : 98,55 % ;
 - `--window 1` fait tomber l'Agent 2 de 98,55 % à 82,97 % ;
-- **test mélangé** : le GRU passe de 98,55 % à **62,57 %** (-35,98 points). C'est la
-  preuve que le score exploite massivement l'ordre du CSV (99,995 % de lignes
+- **test mélangé** : le GRU passe de 98,55 % à **62,57 %** (-35,98 points).
+  Le score exploite massivement l'ordre du CSV (99,995 % de lignes
   consécutives de même label), et non un comportement temporel réel ;
 - **Random Forest** sur événements isolés : 88,75 %. La non-linéarité explique
   l'essentiel ; l'effet fenêtre n'ajoute que ~9,8 points ;
-- Le passage du jeu `full` au jeu `agents` coûte 16 points de F1 macro à l'Agent 3 :
-  le contexte du flux est nécessaire pour distinguer la sévérité.
+- jeu `agents` (sans contexte du flux) : F1 macro 65,54 %, soit 26,22 points
+  de moins que `full` ; stress-test `block` (30 % dernières lignes du test) :
+  F1 macro 87,24 %.
 
 L'Agent 1 est justifié par son rôle de **filtre rapide** demandé dans le sujet, pas
 par l'accuracy : filtrer avant le GRU évite 28,85 % d'appels et environ 37 % de temps
 de calcul (mesure de conception, le pipeline actuel appelle encore le GRU sur tout).
 
-Tous les chiffres sont reproductibles depuis les fichiers `docs/agent*_metrics.json`.
-Rapports détaillés : `docs/agent1_report.md`, `docs/agent2_report.md`,
-`docs/agent3_report.md` et `docs/robustness_report.md`.
+Tous les chiffres sont reproductibles depuis les fichiers `docs/agent*_metrics.json`
+et `docs/oof_metrics.json`. Rapports : `docs/agent1_report.md`,
+`docs/agent2_report.md`, `docs/agent3_report.md`, `docs/robustness_report.md`.
 
 ## 2. Installation et données
 
@@ -73,18 +81,24 @@ L'orchestrateur enchaîne :
 1. `src.main.train_agent1` — entraîne Bayes + Logistic Regression, écrit
    `outputs/agent1_results.csv` et sauvegarde modèle + encodeur + scaler ;
 2. `src.train_agent2` — GRU sur fenêtres de 10, écrit `outputs/agent2_results.csv` ;
-3. `src.train_agent3` — arbre de décision, métriques, simulation, artefacts.
+3. `src.make_oof` — prédictions out-of-fold des Agents 1 et 2 sur le train
+   (`outputs/agent1_oof_train.csv`, `outputs/agent2_oof_train.csv`) ;
+4. `src.train_agent3` — arbre entraîné sur les OOF, évalué sur le test.
 
-Options utiles : `--skip_agent2` (réutiliser le CSV existant),
-`--ablation_window1`, `--feature_set agents`, `--split block`, `--no_tune`,
-`--seed`, `--epochs`, `--window`.
+Options utiles : `--skip_agent2` (réutiliser le CSV existant), `--skip_oof`
+(réutiliser les OOF existants), `--oof_folds 5`, `--ablation_window1`,
+`--feature_set agents`, `--split block`, `--no_tune`, `--seed`, `--epochs`,
+`--window`.
 
 Commandes individuelles :
 
 ```bash
-python -m src.main    --train data/raw/UNSW_NB15_training-set.csv --test data/raw/UNSW_NB15_testing-set.csv
+python -m src.main        --train data/raw/UNSW_NB15_training-set.csv --test data/raw/UNSW_NB15_testing-set.csv
 python -m src.train_agent2 --train data/raw/UNSW_NB15_training-set.csv --test data/raw/UNSW_NB15_testing-set.csv --agent1 outputs/agent1_results.csv
-python -m src.train_agent3 --agent2 outputs/agent2_results.csv --test data/raw/UNSW_NB15_testing-set.csv
+python -m src.make_oof
+python -m src.train_agent3
+python -m src.train_agent3 --feature_set agents --tag agents
+python -m src.train_agent3 --split block --tag block
 ```
 
 Test de fumée sur données synthétiques (sans dataset) :
@@ -126,8 +140,10 @@ siem-agentique/
 │   └── raw/                          # UNSW-NB15 bruts, IGNORÉS par Git
 ├── outputs/
 │   ├── README.md                     # schémas des contrats entre agents
-│   ├── agent1_results.csv            # Agent 1 -> Agent 2
-│   ├── agent2_results.csv            # Agent 2 -> Agent 3
+│   ├── agent1_results.csv            # Agent 1 -> Agent 2 (test)
+│   ├── agent2_results.csv            # Agent 2 -> Agent 3 (test)
+│   ├── agent1_oof_train.csv          # Agent 1 OOF sur le train
+│   ├── agent2_oof_train.csv          # Agent 2 OOF sur le train
 │   ├── agent3_results.csv            # décisions + colonne agent3_reason
 │   └── agent3_simulation_summary.json
 ├── demo/
@@ -138,6 +154,7 @@ siem-agentique/
 │   ├── README.md
 │   ├── agent1_report.md / agent1_metrics.json
 │   ├── agent2_report.md / agent2_metrics.json / agent2_metrics_window1.json
+│   ├── oof_metrics.json              # précision des prédictions OOF
 │   ├── robustness_report.md / robustness_metrics.json
 │   ├── agent3_report.md / agent3_metrics.json / agent3_metrics_agents.json
 │   │                    / agent3_metrics_block.json / agent3_tree_rules.txt
@@ -146,15 +163,16 @@ siem-agentique/
 │   ├── README.md
 │   ├── Agent1_Fast_Detection.ipynb
 │   ├── Agent2_Behavioral_Analysis.ipynb
-│   └── Agent3_Decision_Agent.ipynb
+│   └── Agent3_Decision_Agent.ipynb   # protocole OOF -> test indépendant
 ├── saved_models/
 │   ├── agent1_logistic_regression.joblib   # modèle + encodeur + scaler
-│   ├── agent2_gru.keras                    # fenêtre 10 (les ablations ont _w1...)
+│   ├── agent2_gru.keras                    # fenêtre 10 (ablations _w1...)
 │   └── agent3_decision_tree.joblib         # arbre + noms de features + politique
 ├── src/
 │   ├── main.py                       # Agent 1, entraînement et inférence
 │   ├── run_pipeline.py               # orchestrateur des 3 agents
 │   ├── train_agent2.py / train_agent3.py
+│   ├── make_oof.py                   # prédictions out-of-fold sur le train
 │   ├── evaluate_robustness.py        # mélange du test, Random Forest, latence
 │   ├── agent3_config.py
 │   ├── models/                       # naive_bayes, logistic_regression, rnn_model, decision_tree
@@ -171,21 +189,24 @@ siem-agentique/
 
 ## 6. Limites à connaître avant toute présentation
 
-- Les Agents 1 et 2 sont entraînés sur la partition train ; l'Agent 3 apprend et
-  est évalué sur deux morceaux du fichier de test. Il n'existe pas de jeu
-  complètement inédit pour le pipeline complet.
-- UNSW-NB15 est un dataset de laboratoire de 2015, sans IP ni horodatage : les
-  « séquences » sont des lignes consécutives ; 1 302 lignes identiques sont
-  partagées entre train et test. Mélanger le test fait chuter le GRU de 98,55 % à
-  62,57 % : le score dépend de l'ordre du fichier.
-- Le filtrage par l'Agent 1 est documenté comme gain de temps potentiel, mais le
-  pipeline actuel appelle encore le GRU sur tous les événements.
-- La cible de l'Agent 3 (`Monitor`/`Alert`/`Isolate`) est une politique de réponse
-  choisie dans `src/agent3_config.py`, pas une vérité du dataset.
+- les prédictions OOF sont une approximation : le GRU voit des voisinages
+  reconstruits à partir des lignes du pli, pas une vraie chronologie ;
+- 1 302 lignes identiques sont partagées entre train et test. Cela peut encore
+  avantager légèrement le pipeline, malgré le protocole OOF ;
+- UNSW-NB15 est un dataset de laboratoire de 2015, sans IP ni horodatage.
+  Mélanger le test fait chuter le GRU de 98,55 % à 62,57 % : le score dépend
+  de l'ordre du fichier ;
+- le filtrage par l'Agent 1 est documenté comme gain de temps potentiel, mais le
+  pipeline appelle encore le GRU sur tous les événements ;
+- la cible de l'Agent 3 (`Monitor`/`Alert`/`Isolate`) est une politique de réponse
+  choisie dans `src/agent3_config.py`, pas une vérité du dataset ;
 - `ResponseSimulator` est un jouet pédagogique : hôtes fictifs, coûts d'erreur
-  supposés, aucune action réelle.
-- L'Agent 2 n'a été lancé qu'avec une graine (42) ; les scores ne sont pas
-  moyennés sur plusieurs exécutions.
+  supposés, aucune action réelle ;
+- les scores ne sont pas moyennés sur plusieurs graines ; il n'existe pas de CI
+  ni de gestion SOC/ingestion temps réel.
+
+Positionnement : prototype ML multi-agents crédible et reproductible, **pas**
+un SIEM de production prêt à déployer.
 
 ## 7. Équipe
 

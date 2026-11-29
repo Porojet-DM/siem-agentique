@@ -76,6 +76,7 @@ def train_agent1(train_path, test_path, out="outputs/agent1_results.csv",
     lr_metrics = evaluate_model(y_test, lr_pred, "Agent 1 - Logistic Regression")
 
     results = pd.DataFrame({
+        "event_id": np.arange(len(test)),
         "prediction": np.where(lr_pred == 1, "Attack", "Normal"),
         "attack_probability": lr_prob,
         "agent": "Agent 1",

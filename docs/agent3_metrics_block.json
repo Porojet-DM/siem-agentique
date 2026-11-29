@@ -1,22 +1,26 @@
 {
+  "methodology": "Agent 3 trained on out-of-fold train predictions; evaluated on the untouched test set",
   "params": {
-    "class_weight": "balanced",
+    "class_weight": null,
     "criterion": "gini",
     "max_depth": 8,
     "min_samples_leaf": 20
   },
   "feature_set": "full",
-  "split": "block",
+  "evaluation_set": "block",
+  "block_fraction": 0.3,
   "seed": 42,
-  "test_size": 0.3,
-  "n_train": 57633,
-  "n_holdout": 24699,
+  "n_oof_train": 175341,
+  "n_test_total": 82332,
+  "n_evaluated": 24699,
+  "agent2_oof_accuracy_on_train": 0.9718377333310521,
+  "agent2_accuracy_on_test": 0.9854977408541029,
   "agent3_3class": {
-    "name": "Agent 3 - hold-out",
-    "accuracy": 0.9151787521762015,
-    "precision_macro": 0.8298632941875169,
-    "recall_macro": 0.9094889477106598,
-    "f1_macro": 0.8593820036578356,
+    "name": "Agent 3 - test",
+    "accuracy": 0.9233977084092473,
+    "precision_macro": 0.8481501829165362,
+    "recall_macro": 0.9042049784082842,
+    "f1_macro": 0.8723990571672364,
     "labels": [
       "Monitor",
       "Alert",
@@ -24,62 +28,62 @@
     ],
     "confusion_matrix": [
       [
-        15343,
-        674,
-        463
+        15528,
+        729,
+        223
       ],
       [
-        40,
-        5192,
-        767
+        80,
+        5316,
+        603
       ],
       [
-        27,
-        124,
-        2069
+        31,
+        226,
+        1963
       ]
     ],
     "per_class": {
       "Monitor": {
-        "precision": 0.9956521739130435,
-        "recall": 0.9310072815533981,
-        "f1-score": 0.9622452179366573,
+        "precision": 0.9929023594859007,
+        "recall": 0.9422330097087379,
+        "f1-score": 0.9669043245431054,
         "support": 16480.0
       },
       "Alert": {
-        "precision": 0.8667779632721202,
-        "recall": 0.8654775795965994,
-        "f1-score": 0.8661272833430644,
+        "precision": 0.847711688725881,
+        "recall": 0.8861476912818803,
+        "f1-score": 0.8665036674816626,
         "support": 5999.0
       },
       "Isolate": {
-        "precision": 0.6271597453773871,
-        "recall": 0.931981981981982,
-        "f1-score": 0.7497735096937851,
+        "precision": 0.7038365005378272,
+        "recall": 0.8842342342342342,
+        "f1-score": 0.7837891794769415,
         "support": 2220.0
       },
-      "accuracy": 0.9151787521762015,
+      "accuracy": 0.9233977084092473,
       "macro avg": {
-        "precision": 0.8298632941875169,
-        "recall": 0.9094889477106598,
-        "f1-score": 0.8593820036578356,
+        "precision": 0.8481501829165362,
+        "recall": 0.9042049784082842,
+        "f1-score": 0.8723990571672364,
         "support": 24699.0
       },
       "weighted avg": {
-        "precision": 0.9312297446250538,
-        "recall": 0.9151787521762015,
-        "f1-score": 0.9198022574149302,
+        "precision": 0.9316559510987562,
+        "recall": 0.9233977084092473,
+        "f1-score": 0.9260597897943917,
         "support": 24699.0
       }
     }
   },
-  "agent3_cost_per_event": 0.2172152718733552,
+  "agent3_cost_per_event": 0.17968338799141664,
   "agent3_critical_errors": {
-    "false_isolation_rate": 0.028094660194174757,
-    "missed_critical_rate": 0.012162162162162163,
-    "missed_attack_rate": 0.00815184328993795
+    "false_isolation_rate": 0.013531553398058253,
+    "missed_critical_rate": 0.013963963963963964,
+    "missed_attack_rate": 0.013505292614673318
   },
-  "binary_view_holdout": {
+  "binary_view_test": {
     "Agent 1 alone": {
       "accuracy": 0.4911130005263371,
       "precision": 0.3897841289145637,
@@ -99,27 +103,27 @@
       "f1": 0.9200822149679604
     },
     "Agent 3 (decision != Monitor)": {
-      "accuracy": 0.9512530871695211,
-      "precision": 0.8775971579287329,
-      "recall": 0.9918481567100621,
-      "f1": 0.9312314370573452
+      "accuracy": 0.956961820316612,
+      "precision": 0.8949227373068432,
+      "recall": 0.9864947073853266,
+      "f1": 0.9384802361247757
     }
   },
   "top_feature_importances": {
-    "a2_attack_prob": 0.5625,
-    "proto_udp": 0.2796,
-    "a1_attack_prob": 0.0454,
-    "sttl": 0.0354,
-    "sbytes": 0.0258,
-    "ct_srv_dst": 0.0161,
-    "dur": 0.0149,
-    "ct_srv_src": 0.0071,
-    "dbytes": 0.0044,
-    "dttl": 0.0022,
-    "dinpkt": 0.0019,
-    "sload": 0.0013,
-    "spkts": 0.0011,
-    "prob_mean": 0.0009,
-    "ct_dst_ltm": 0.0007
+    "a2_attack_prob": 0.5515,
+    "proto_udp": 0.2503,
+    "a1_attack_prob": 0.0985,
+    "sttl": 0.026,
+    "sbytes": 0.0219,
+    "ct_srv_dst": 0.0198,
+    "sload": 0.0142,
+    "dbytes": 0.0056,
+    "rate": 0.005,
+    "ct_srv_src": 0.0025,
+    "dinpkt": 0.0017,
+    "spkts": 0.0012,
+    "dpkts": 0.0007,
+    "prob_gap": 0.0003,
+    "prob_mean": 0.0002
   }
 }

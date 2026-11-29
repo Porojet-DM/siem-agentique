@@ -1,9 +1,10 @@
 """
 SYNTHETIC data generator, for smoke tests ONLY (no real UNSW-NB15 here).
 
-It writes a fake "testing-set" CSV and a fake agent2_results.csv with the same
-columns and the same row order as the real files, so the code of Agent 3 can be
-checked without the 30 MB dataset. Never quote results obtained on these files.
+It writes fake UNSW-NB15 CSVs and fake Agent 1 / Agent 2 hand-off files with
+the same columns and the same row order as the real files, so the corrected
+Agent 3 (OOF train -> independent test) can be checked without the 30 MB
+dataset. Never quote results obtained on these files.
 """
 
 import numpy as np
@@ -14,13 +15,11 @@ CATS = ["Normal", "Generic", "Exploits", "Fuzzers", "DoS",
 PROBS = [0.45, 0.20, 0.12, 0.07, 0.05, 0.04, 0.03, 0.02, 0.015, 0.005]
 
 
-def make_fake_data(test_path, agent2_path, n=4000, seed=0):
-    rng = np.random.default_rng(seed)
+def _make_frame(rng, n):
     cat = rng.choice(CATS, n, p=PROBS)
     label = (cat != "Normal").astype(int)
     high = np.isin(cat, ["Exploits", "DoS", "Backdoor", "Shellcode", "Worms"])
-
-    test = pd.DataFrame({
+    return pd.DataFrame({
         "id": np.arange(1, n + 1),
         "dur": rng.exponential(1.0, n) * (1 + 2 * high),
         "proto": rng.choice(["tcp", "udp", "icmp", "ospf"], n, p=[0.55, 0.35, 0.05, 0.05]),
@@ -41,17 +40,51 @@ def make_fake_data(test_path, agent2_path, n=4000, seed=0):
         "attack_cat": cat,
         "label": label,
     })
-    test.to_csv(test_path, index=False)
 
-    # Agent 1: noisy, high recall / many false alarms. Agent 2: sharper.
+
+def _make_agent_handoff(rng, frame, n):
+    """Agent 1 noisy/high recall; Agent 2 sharper; Agent 3 learns the policy."""
+    label = frame["label"].to_numpy()
     a1 = np.clip(rng.normal(0.25 + 0.55 * label, 0.30, n), 0, 1)
     a2 = np.clip(rng.normal(0.05 + 0.90 * label, 0.15, n), 0, 1)
     a1_flag, a2_flag = a1 >= 0.5, a2 >= 0.5
-    pd.DataFrame({
+    agent1 = pd.DataFrame({
+        "event_id": np.arange(n),
+        "prediction": np.where(a1_flag, "Attack", "Normal"),
+        "attack_probability": a1,
+        "agent": "Agent 1",
+    })
+    agent2 = pd.DataFrame({
+        "event_id": np.arange(n),
         "agent1_prediction": np.where(a1_flag, "Attack", "Normal"),
         "agent1_attack_probability": a1,
         "agent2_prediction": np.where(a2_flag, "Attack", "Normal"),
         "agent2_attack_probability": a2,
         "confirmed_attack": a1_flag & a2_flag,
-    }).to_csv(agent2_path, index=False)
+    })
+    return agent1, agent2
+
+
+def make_fake_data(test_path, agent2_path, n=4000, seed=0, train_path=None,
+                   agent1_path=None, agent1_oof_path=None, agent2_oof_path=None):
+    rng = np.random.default_rng(seed)
+
+    # Test set + hand-off files (evaluation only).
+    test = _make_frame(rng, n)
+    test.to_csv(test_path, index=False)
+    a1, a2 = _make_agent_handoff(rng, test, n)
+    a2.to_csv(agent2_path, index=False)
+    if agent1_path:
+        a1.to_csv(agent1_path, index=False)
+
+    # Train set + OUT-OF-FOLD hand-off files (Agent 3 training).
+    if train_path:
+        train = _make_frame(rng, n)
+        train.to_csv(train_path, index=False)
+        a1_oof, a2_oof = _make_agent_handoff(rng, train, n)
+        if agent1_oof_path:
+            a1_oof.to_csv(agent1_oof_path, index=False)
+        if agent2_oof_path:
+            a2_oof.to_csv(agent2_oof_path, index=False)
+        return test, train
     return test

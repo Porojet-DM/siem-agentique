@@ -131,6 +131,7 @@ def main(argv=None):
 
     # 7) Fichier de passage pour l'Agent 3 --------------------------------------
     results = pd.DataFrame({
+        "event_id": np.arange(len(y_test)),
         "agent1_prediction": agent1["prediction"],
         "agent1_attack_probability": agent1["attack_probability"],
         "agent2_prediction": np.where(rnn_pred == 1, "Attack", "Normal"),

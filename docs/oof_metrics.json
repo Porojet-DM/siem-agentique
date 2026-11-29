@@ -1,0 +1,53 @@
+{
+  "method": "StratifiedKFold out-of-fold predictions on the training set",
+  "source": "data/raw/UNSW_NB15_training-set.csv",
+  "n_rows": 175341,
+  "folds": 5,
+  "seed": 42,
+  "window": 10,
+  "epochs": 15,
+  "cell": "gru",
+  "fold_details": [
+    {
+      "fold": 1,
+      "n_train": 140272,
+      "n_val": 35069,
+      "agent1_accuracy": 0.9337591605121333,
+      "agent2_accuracy": 0.9720836066041233
+    },
+    {
+      "fold": 2,
+      "n_train": 140273,
+      "n_val": 35068,
+      "agent1_accuracy": 0.9348979126268964,
+      "agent2_accuracy": 0.9728527432417018
+    },
+    {
+      "fold": 3,
+      "n_train": 140273,
+      "n_val": 35068,
+      "agent1_accuracy": 0.9358959735371278,
+      "agent2_accuracy": 0.9705999771871792
+    },
+    {
+      "fold": 4,
+      "n_train": 140273,
+      "n_val": 35068,
+      "agent1_accuracy": 0.9372932588114521,
+      "agent2_accuracy": 0.9721398425915364
+    },
+    {
+      "fold": 5,
+      "n_train": 140273,
+      "n_val": 35068,
+      "agent1_accuracy": 0.9366088741872932,
+      "agent2_accuracy": 0.9715124900193909
+    }
+  ],
+  "agent1_oof_accuracy": 0.9356910249171614,
+  "agent2_oof_accuracy": 0.9718377333310521,
+  "outputs": [
+    "outputs/agent1_oof_train.csv",
+    "outputs/agent2_oof_train.csv"
+  ]
+}

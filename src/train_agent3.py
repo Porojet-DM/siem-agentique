@@ -1,19 +1,23 @@
-"""Agent 3 - Decision Agent.
+"""Agent 3 - Decision Agent (méthodologie corrigée).
 
-Entraîne un arbre de décision (Monitor / Alert / Isolate), l'évalue sur un
-hold-out, simule les réponses et écrit tous les artefacts du rapport.
+L'Agent 3 n'est PLUS entraîné sur le jeu de test. La chaîne est maintenant :
 
-Exécution depuis la racine du dépôt :
+  Phase 1  Agents 1 et 2 entraînés sur `data/raw/UNSW_NB15_training-set.csv`
+           -> prédictions OUT-OF-FOLD sur ce même train (`src/make_oof.py`)
+  Phase 2  Agent 3 entraîné sur ces prédictions OOF + la politique de réponse
+  Phase 3  Agent 3 évalué sur `data/raw/UNSW_NB15_testing-set.csv`, jamais vu
+           pendant son entraînement, avec les prédictions des Agents 1/2 sur ce test
 
-    python -m src.train_agent3 \
-        --agent2 outputs/agent2_results.csv \
-        --test   data/raw/UNSW_NB15_testing-set.csv
+Exécution :
+
+    python -m src.make_oof
+    python -m src.train_agent3
 
 Options utiles :
-  --feature_set agents    seulement les signaux des Agents 1 et 2
-  --split block           hold-out contigu (test de stress contre les doublons)
-  --tag agents_block      suffixe les fichiers de sortie pour ne rien écraser
-  --no_tune, --seed, --test_size
+  --feature_set agents   seulement les signaux des Agents 1 et 2
+  --split block          stress-test : 30 % dernières lignes du test (jamais pour l'train)
+  --tag agents           suffixe les fichiers de sortie
+  --no_tune, --seed
 """
 
 import argparse
@@ -24,7 +28,6 @@ import warnings
 import numpy as np
 import pandas as pd
 from sklearn.metrics import accuracy_score
-from sklearn.model_selection import train_test_split
 
 from src.agent3_config import ACTIONS, DECISIONS
 from src.models.decision_tree import (
@@ -51,16 +54,19 @@ from src.simulation.response import ResponseSimulator
 
 
 def parse_args(argv=None):
-    p = argparse.ArgumentParser(description="Entraînement de l'Agent 3")
-    p.add_argument("--agent2", default="outputs/agent2_results.csv")
+    p = argparse.ArgumentParser(description="Entraînement de l'Agent 3 (OOF -> test)")
+    p.add_argument("--train", default="data/raw/UNSW_NB15_training-set.csv")
     p.add_argument("--test", default="data/raw/UNSW_NB15_testing-set.csv")
+    p.add_argument("--agent1", default="outputs/agent1_results.csv")
+    p.add_argument("--agent2", default="outputs/agent2_results.csv")
+    p.add_argument("--agent1_oof", default="outputs/agent1_oof_train.csv")
+    p.add_argument("--agent2_oof", default="outputs/agent2_oof_train.csv")
     p.add_argument("--feature_set", default="full", choices=["agents", "full"])
-    p.add_argument("--split", default="random", choices=["random", "block"],
-                   help="hold-out aléatoire stratifié ou bloc contigu en fin de fichier")
+    p.add_argument("--split", default="full", choices=["full", "block"],
+                   help="jeu d'évaluation : test entier ou 30 % dernières lignes")
     p.add_argument("--tag", default="", help="suffixe ajouté aux fichiers de sortie")
-    p.add_argument("--test_size", type=float, default=0.3)
-    p.add_argument("--no_tune", action="store_true",
-                   help="ignore la recherche d'hyper-paramètres")
+    p.add_argument("--block_fraction", type=float, default=0.3)
+    p.add_argument("--no_tune", action="store_true")
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--out", default="outputs/agent3_results.csv")
     p.add_argument("--summary_out", default="outputs/agent3_simulation_summary.json")
@@ -70,11 +76,22 @@ def parse_args(argv=None):
 
 
 def _tagged(path, tag):
-    """Insère un suffixe avant l'extension, sans toucher aux chemins par défaut."""
     if not tag:
         return path
     root, ext = os.path.splitext(path)
     return f"{root}_{tag}{ext}"
+
+
+def _check_alignment(agent, raw, name):
+    """Vérifie que le fichier de passage et le CSV brut décrivent les mêmes lignes."""
+    if len(agent) != len(raw):
+        raise ValueError(
+            f"{name} has {len(agent)} rows but the matching CSV has {len(raw)}"
+        )
+    if "event_id" in agent.columns:
+        expected = np.arange(len(raw))
+        if not np.array_equal(agent["event_id"].to_numpy(), expected):
+            raise ValueError(f"{name} is not in the same order as its source CSV")
 
 
 def save_figures(model, feature_names, y_true, y_pred, docs_dir, tag=""):
@@ -91,7 +108,7 @@ def save_figures(model, feature_names, y_true, y_pred, docs_dir, tag=""):
 
     ConfusionMatrixDisplay.from_predictions(
         y_true, y_pred, labels=DECISIONS, cmap="Blues", colorbar=False)
-    plt.title(f"Agent 3 - holdout ({tag or 'default'})")
+    plt.title(f"Agent 3 - evaluation on the test set ({tag or 'full'})")
     plt.tight_layout()
     plt.savefig(os.path.join(docs_dir, _tagged("agent3_confusion_matrix.png", tag)), dpi=150)
     plt.close()
@@ -105,16 +122,6 @@ def save_figures(model, feature_names, y_true, y_pred, docs_dir, tag=""):
     plt.close()
 
 
-def make_split(y, test_size, split, seed):
-    """Hold-out stratifié aléatoire ou bloc contigu (stress-test)."""
-    idx = np.arange(len(y))
-    if split == "block":
-        n_hold = int(len(y) * test_size)
-        return idx[:-n_hold], idx[-n_hold:]
-    return train_test_split(idx, test_size=test_size, stratify=y,
-                            random_state=seed)
-
-
 def main(argv=None):
     args = parse_args(argv)
     np.random.seed(args.seed)
@@ -125,104 +132,118 @@ def main(argv=None):
     metrics_out = os.path.join(args.docs_dir, _tagged("agent3_metrics.json", args.tag))
     rules_out = os.path.join(args.docs_dir, _tagged("agent3_tree_rules.txt", args.tag))
 
-    # 1) Fichier de passage de l'Agent 2 et vérité terrain -----------------------
-    agent = load_agent_results(args.agent2)
-    test = pd.read_csv(args.test)
-    if len(agent) != len(test):
-        raise ValueError(
-            f"{args.agent2} has {len(agent)} rows but the test set has {len(test)}: "
-            "same test set and same order required."
-        )
-    for col in ("label", "attack_cat"):
-        if col not in test.columns:
-            raise ValueError(f"Test file has no '{col}' column (needed for the target).")
+    # -------------------------------------------------------------------------
+    # Phase 2 : entraînement sur les prédictions OOF du jeu d'entraînement
+    # -------------------------------------------------------------------------
+    train_raw = pd.read_csv(args.train)
+    agent1_oof = pd.read_csv(args.agent1_oof)
+    agent2_oof = load_agent_results(args.agent2_oof)
+    _check_alignment(agent1_oof, train_raw, args.agent1_oof)
+    _check_alignment(agent2_oof, train_raw, args.agent2_oof)
 
-    y_binary = test["label"].values
-    y = build_decision_target(test["label"], test["attack_cat"])
-    print("Ground-truth decisions:\n", y.value_counts().reindex(DECISIONS).to_string())
+    y_train_target = build_decision_target(train_raw["label"], train_raw["attack_cat"])
+    y_train_binary = train_raw["label"].values
+    X_oof = build_features(agent2_oof, train_raw, args.feature_set)
+    feature_names = list(X_oof.columns)
 
-    a2_acc = accuracy_score(y_binary, (agent["agent2_prediction"] == "Attack").astype(int))
-    print(f"\nSanity check - Agent 2 accuracy against test labels: {a2_acc:.4f}")
-    if a2_acc < 0.75:
-        warnings.warn("Agent 2 output does not match the test labels: are the two files "
-                      "really the same test set in the same order?")
+    a2_oof_acc = accuracy_score(
+        y_train_binary, (agent2_oof["agent2_prediction"] == "Attack").astype(int))
+    print(f"OOF sanity check - Agent 2 vs train labels: {a2_oof_acc:.4f}")
+    if a2_oof_acc < 0.70:
+        warnings.warn("Agent 2 OOF predictions look inconsistent with the training labels.")
 
-    # 2) Features ---------------------------------------------------------------
-    X = build_features(agent, test, args.feature_set)
-    feature_names = list(X.columns)
-    print(f"Feature set '{args.feature_set}': {len(feature_names)} features")
-
-    # 3) Découpage ---------------------------------------------------------------
-    train_idx, hold_idx = make_split(y, args.test_size, args.split, args.seed)
-    print(f"Split '{args.split}': train {len(train_idx)} rows | hold-out {len(hold_idx)} rows")
-
-    # 4) Entraînement ------------------------------------------------------------
     model, params = train_decision_tree(
-        X.iloc[train_idx], y.iloc[train_idx], tune=not args.no_tune,
-        random_state=args.seed)
+        X_oof, y_train_target, tune=not args.no_tune, random_state=args.seed)
     print("Hyper-parameters:", params,
           "| depth:", model.get_depth(), "| leaves:", model.get_n_leaves())
 
-    # 5) Évaluation --------------------------------------------------------------
-    hold_pred, _ = predict_decision_tree(model, X.iloc[hold_idx])
-    hold_true = y.iloc[hold_idx].values
+    # -------------------------------------------------------------------------
+    # Phase 3 : évaluation sur le test, jamais utilisé pour l'entraînement
+    # -------------------------------------------------------------------------
+    test_raw = pd.read_csv(args.test)
+    agent1_test = pd.read_csv(args.agent1)
+    agent2_test = load_agent_results(args.agent2)
+    _check_alignment(agent1_test, test_raw, args.agent1)
+    _check_alignment(agent2_test, test_raw, args.agent2)
+
+    y_test_target = build_decision_target(test_raw["label"], test_raw["attack_cat"])
+    y_test_binary = test_raw["label"].values
+    X_test = build_features(agent2_test, test_raw, args.feature_set)[feature_names]
+
+    idx = np.arange(len(test_raw))
+    if args.split == "block":
+        n_block = int(len(idx) * args.block_fraction)
+        idx = idx[-n_block:]
+    print(f"Evaluation set '{args.split}': {len(idx)} rows (never used to train Agent 3)")
+
+    decisions, proba = predict_decision_tree(model, X_test)
+    all_decisions, all_proba = decisions, proba
+    y_true = y_test_target.iloc[idx].values
+    y_pred = decisions[idx]
+    yb = y_test_binary[idx]
+
+    a2_test_acc = accuracy_score(
+        y_test_binary, (agent2_test["agent2_prediction"] == "Attack").astype(int))
+    print(f"Test sanity check - Agent 2 vs test labels: {a2_test_acc:.4f}")
 
     metrics = {
+        "methodology": "Agent 3 trained on out-of-fold train predictions; "
+                       "evaluated on the untouched test set",
         "params": {k: (None if v is None else v) for k, v in params.items()},
         "feature_set": args.feature_set,
-        "split": args.split,
+        "evaluation_set": args.split,
+        "block_fraction": args.block_fraction,
         "seed": args.seed,
-        "test_size": args.test_size,
-        "n_train": int(len(train_idx)),
-        "n_holdout": int(len(hold_idx)),
+        "n_oof_train": int(len(X_oof)),
+        "n_test_total": int(len(idx) if args.split == "full" else len(test_raw)),
+        "n_evaluated": int(len(idx)),
+        "agent2_oof_accuracy_on_train": float(a2_oof_acc),
+        "agent2_accuracy_on_test": float(a2_test_acc),
     }
-    metrics["agent3_3class"] = evaluate_decisions(hold_true, hold_pred, "Agent 3 - hold-out")
-    metrics["agent3_cost_per_event"] = decision_cost(hold_true, hold_pred)
-    metrics["agent3_critical_errors"] = critical_errors(hold_true, hold_pred)
-    print("\nMean decision cost per event:", round(metrics["agent3_cost_per_event"], 4))
+    metrics["agent3_3class"] = evaluate_decisions(y_true, y_pred, "Agent 3 - test")
+    metrics["agent3_cost_per_event"] = decision_cost(y_true, y_pred)
+    metrics["agent3_critical_errors"] = critical_errors(y_true, y_pred)
+    print("Mean decision cost per event:", round(metrics["agent3_cost_per_event"], 4))
     print("Critical errors:", metrics["agent3_critical_errors"])
 
-    yb = y_binary[hold_idx]
     views = {
-        "Agent 1 alone": (agent["agent1_prediction"] == "Attack").astype(int).values[hold_idx],
-        "Agent 2 alone": (agent["agent2_prediction"] == "Attack").astype(int).values[hold_idx],
-        "Pipeline (Agent 1 AND Agent 2)": agent["confirmed_attack"].astype(int).values[hold_idx],
-        "Agent 3 (decision != Monitor)": (hold_pred != "Monitor").astype(int),
+        "Agent 1 alone": (agent1_test["prediction"] == "Attack").astype(int).values[idx],
+        "Agent 2 alone": (agent2_test["agent2_prediction"] == "Attack").astype(int).values[idx],
+        "Pipeline (Agent 1 AND Agent 2)": agent2_test["confirmed_attack"].astype(int).values[idx],
+        "Agent 3 (decision != Monitor)": (y_pred != "Monitor").astype(int),
     }
-    metrics["binary_view_holdout"] = {}
+    metrics["binary_view_test"] = {}
     for name, pred in views.items():
-        evaluate_model(yb, pred, f"Hold-out - {name}")
-        metrics["binary_view_holdout"][name] = binary_summary(yb, pred)
+        evaluate_model(yb, pred, f"Test - {name}")
+        metrics["binary_view_test"][name] = binary_summary(yb, pred)
 
     imp = feature_importances(model, feature_names)
     metrics["top_feature_importances"] = imp.head(15).round(4).to_dict()
     print("\nTop features:\n", imp.head(15).round(4).to_string())
 
-    # 6) Artefacts du rapport ----------------------------------------------------
+    # -------------------------------------------------------------------------
+    # Artefacts
+    # -------------------------------------------------------------------------
     os.makedirs(args.docs_dir, exist_ok=True)
     with open(metrics_out, "w", encoding="utf-8") as f:
         json.dump(metrics, f, indent=2, ensure_ascii=False, default=float)
     with open(rules_out, "w", encoding="utf-8") as f:
         f.write(explain_tree(model, feature_names))
-    save_figures(model, feature_names, hold_true, hold_pred, args.docs_dir, args.tag)
+    save_figures(model, feature_names, y_true, y_pred, args.docs_dir, args.tag)
 
-    # 7) Décisions pour TOUS les événements --------------------------------------
-    decisions, proba = predict_decision_tree(model, X)
-    split = np.full(len(y), "train", dtype=object)
-    split[hold_idx] = "holdout"
-    confidence = proba.max(axis=1)
-    reasons = explain_decisions(model, feature_names, X)
-
+    split_col = np.full(len(test_raw), "test_excluded", dtype=object)
+    split_col[idx] = "test"
+    reasons = explain_decisions(model, feature_names, X_test)
     results = pd.DataFrame({
-        "event_id": np.arange(len(y)),
-        "confirmed_attack": agent["confirmed_attack"].values,
-        "agent3_decision": decisions,
-        "agent3_confidence": confidence.round(4),
-        "agent3_prob_monitor": proba[:, 0].round(4),
-        "agent3_prob_alert": proba[:, 1].round(4),
-        "agent3_prob_isolate": proba[:, 2].round(4),
-        "agent3_action": [ACTIONS[d] for d in decisions],
-        "agent3_split": split,
+        "event_id": np.arange(len(test_raw)),
+        "confirmed_attack": agent2_test["confirmed_attack"].values,
+        "agent3_decision": all_decisions,
+        "agent3_confidence": all_proba.max(axis=1).round(4),
+        "agent3_prob_monitor": all_proba[:, 0].round(4),
+        "agent3_prob_alert": all_proba[:, 1].round(4),
+        "agent3_prob_isolate": all_proba[:, 2].round(4),
+        "agent3_action": [ACTIONS[d] for d in all_decisions],
+        "agent3_split": split_col,
         "agent3_reason": reasons,
     })
     for path in (out, summary_out, model_out):
@@ -230,9 +251,8 @@ def main(argv=None):
     results.to_csv(out, index=False)
     print(f"\nSaved {out}")
 
-    # 8) Simulation de la réponse ------------------------------------------------
     sim = ResponseSimulator()
-    summary = sim.run(results["event_id"], decisions, confidence)
+    summary = sim.run(idx, y_pred, all_proba[idx].max(axis=1))
     with open(summary_out, "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2, ensure_ascii=False)
     print("Simulated response:", summary)

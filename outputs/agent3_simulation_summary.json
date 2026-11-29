@@ -1,15 +1,15 @@
 {
   "simulated_hosts": 250,
   "actions": {
-    "continue_monitoring": 36801,
-    "notify_soc": 25851,
+    "continue_monitoring": 36266,
+    "notify_soc": 27416,
     "isolate_host": 250,
-    "already_isolated": 19430
+    "already_isolated": 18400
   },
-  "alerts_opened": 25851,
+  "alerts_opened": 27416,
   "alerts_by_priority": {
-    "P2": 24194,
-    "P3": 1657
+    "P3": 6163,
+    "P2": 21253
   },
   "unique_hosts_quarantined": 250,
   "note": "Hosts are simulated (UNSW-NB15 has no IP address); no real action is performed."

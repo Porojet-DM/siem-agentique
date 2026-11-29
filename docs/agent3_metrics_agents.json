@@ -1,22 +1,26 @@
 {
+  "methodology": "Agent 3 trained on out-of-fold train predictions; evaluated on the untouched test set",
   "params": {
     "class_weight": "balanced",
     "criterion": "gini",
     "max_depth": 8,
-    "min_samples_leaf": 20
+    "min_samples_leaf": 100
   },
   "feature_set": "agents",
-  "split": "random",
+  "evaluation_set": "full",
+  "block_fraction": 0.3,
   "seed": 42,
-  "test_size": 0.3,
-  "n_train": 57632,
-  "n_holdout": 24700,
+  "n_oof_train": 175341,
+  "n_test_total": 82332,
+  "n_evaluated": 82332,
+  "agent2_oof_accuracy_on_train": 0.9718377333310521,
+  "agent2_accuracy_on_test": 0.9854977408541029,
   "agent3_3class": {
-    "name": "Agent 3 - hold-out",
-    "accuracy": 0.8172874493927126,
-    "precision_macro": 0.7638108538272825,
-    "recall_macro": 0.7600155200254082,
-    "f1_macro": 0.7615274108801832,
+    "name": "Agent 3 - test",
+    "accuracy": 0.7143273575280571,
+    "precision_macro": 0.663142120754798,
+    "recall_macro": 0.6652900522686463,
+    "f1_macro": 0.6553861605286346,
     "labels": [
       "Monitor",
       "Alert",
@@ -24,92 +28,92 @@
     ],
     "confusion_matrix": [
       [
-        10886,
-        179,
-        35
+        36072,
+        779,
+        149
       ],
       [
-        81,
-        6725,
-        1926
+        404,
+        13952,
+        14750
       ],
       [
-        24,
-        2268,
-        2576
+        101,
+        7337,
+        8788
       ]
     ],
     "per_class": {
       "Monitor": {
-        "precision": 0.9904467291420253,
-        "recall": 0.9807207207207207,
-        "f1-score": 0.9855597302068716,
-        "support": 11100.0
+        "precision": 0.9861935095825245,
+        "recall": 0.9749189189189189,
+        "f1-score": 0.9805238049934083,
+        "support": 37000.0
       },
       "Alert": {
-        "precision": 0.7332097688617532,
-        "recall": 0.7701557489693083,
-        "f1-score": 0.7512287756925826,
-        "support": 8732.0
+        "precision": 0.6322276599601232,
+        "recall": 0.47935133649419365,
+        "f1-score": 0.5452768984249814,
+        "support": 29106.0
       },
       "Isolate": {
-        "precision": 0.5677760634780692,
-        "recall": 0.5291700903861956,
-        "f1-score": 0.5477937267410952,
-        "support": 4868.0
+        "precision": 0.3710051927217461,
+        "recall": 0.5415999013928263,
+        "f1-score": 0.44035777816751437,
+        "support": 16226.0
       },
-      "accuracy": 0.8172874493927126,
+      "accuracy": 0.7143273575280571,
       "macro avg": {
-        "precision": 0.7638108538272825,
-        "recall": 0.7600155200254082,
-        "f1-score": 0.7615274108801832,
-        "support": 24700.0
+        "precision": 0.663142120754798,
+        "recall": 0.6652900522686463,
+        "f1-score": 0.6553861605286346,
+        "support": 82332.0
       },
       "weighted avg": {
-        "precision": 0.8162056790359736,
-        "recall": 0.8172874493927126,
-        "f1-score": 0.8164413982356096,
-        "support": 24700.0
+        "precision": 0.7398181555465165,
+        "recall": 0.7143273575280571,
+        "f1-score": 0.7201993817575147,
+        "support": 82332.0
       }
     }
   },
-  "agent3_cost_per_event": 0.47186234817813766,
+  "agent3_cost_per_event": 0.6809624447359471,
   "agent3_critical_errors": {
-    "false_isolation_rate": 0.003153153153153153,
-    "missed_critical_rate": 0.0049301561216105174,
-    "missed_attack_rate": 0.007720588235294118
+    "false_isolation_rate": 0.004027027027027027,
+    "missed_critical_rate": 0.006224577838037718,
+    "missed_attack_rate": 0.011140033530397954
   },
-  "binary_view_holdout": {
+  "binary_view_test": {
     "Agent 1 alone": {
-      "accuracy": 0.809919028340081,
-      "precision": 0.7534581886491717,
-      "recall": 0.9732352941176471,
-      "f1": 0.8493598998941188
+      "accuracy": 0.8118107175824709,
+      "precision": 0.7546686695572019,
+      "recall": 0.9752492720374129,
+      "f1": 0.8508959331755105
     },
     "Agent 2 alone": {
-      "accuracy": 0.9853441295546559,
-      "precision": 0.9816620579246107,
-      "recall": 0.9919117647058824,
-      "f1": 0.9867602955160559
+      "accuracy": 0.9854977408541029,
+      "precision": 0.9813514220903856,
+      "recall": 0.992521838877614,
+      "f1": 0.9869050230313665
     },
     "Pipeline (Agent 1 AND Agent 2)": {
-      "accuracy": 0.9718623481781377,
-      "precision": 0.9812784366375774,
-      "recall": 0.9673529411764706,
-      "f1": 0.9742659310549117
+      "accuracy": 0.9729874168002721,
+      "precision": 0.9811160714285714,
+      "recall": 0.9696020471190329,
+      "f1": 0.9753250787733546
     },
     "Agent 3 (decision != Monitor)": {
-      "accuracy": 0.987085020242915,
-      "precision": 0.9843898169086002,
-      "recall": 0.9922794117647059,
-      "f1": 0.9883188692372478
+      "accuracy": 0.9825948598357868,
+      "precision": 0.9797180635996066,
+      "recall": 0.9888599664696021,
+      "f1": 0.9842677879390034
     }
   },
   "top_feature_importances": {
-    "a2_attack_prob": 0.8637,
-    "a1_attack_prob": 0.1005,
-    "prob_mean": 0.0189,
-    "prob_gap": 0.0168,
+    "a2_attack_prob": 0.8336,
+    "a1_attack_prob": 0.1284,
+    "prob_gap": 0.0218,
+    "prob_mean": 0.0162,
     "a2_flag": 0.0,
     "a1_flag": 0.0,
     "agents_agree": 0.0,
