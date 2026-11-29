@@ -210,9 +210,14 @@ un SIEM de production prêt à déployer.
 
 ## 7. Équipe
 
-D'après l'historique Git : Agent 1 — chaimaa-dev26 ; Agent 2 — ilyes-ily ;
-Agent 3 et consolidation du dépôt — Bellahcene Malik (`wshmalik`).
+| Membre | Rôle |
+|---|---|
+| TCHAMAKDJI Chaimaa [chaimaa-dev26] | Agent 1 – Fast Detection |
+| BENTERKIA Ilyes [ilyes-ily] | Agent 2 – Behavioral Analysis |
+| Bellahcene Malik [wshmalik] | Agent 3 – Decision Agent et consolidation du dépôt |
 
 ## 8. Licence
 
-MIT — voir `LICENSE`.
+Le code est publié sous licence MIT. Le dataset UNSW-NB15 n'est pas inclus dans le dépôt
+et reste soumis aux conditions de ses auteurs (citation de Moustafa et Slay, MilCIS 2015 ;
+usage commercial à convenir avec les auteurs).
