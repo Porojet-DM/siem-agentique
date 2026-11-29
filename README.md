@@ -19,7 +19,13 @@ Flux réseau → Agent 1 (flux isolé) → Agent 2 (séquence de 10 flux) → Ag
 | Agent 2 | GRU seul (fenêtre 10) | 98,55 % | 98,14 % | 99,25 % | 98,69 % |
 | Pipeline | Agent 1 + Agent 2 | 97,30 % | 98,11 % | 96,96 % | 97,53 % |
 
-L'Agent 3 est maintenant entraîné et évalué selon un protocole sans fuite :
+Décision multi-classe de l'Agent 3 (test indépendant, protocole sans fuite OOF) :
+
+| Agent | Modèle | Accuracy | F1 macro | Coût moyen | Fausse isolation |
+|---|---|---:|---:|---:|---:|
+| Agent 3 | Decision Tree (OOF) | 93,03 % | 91,76 % | 0,168 | 0,72 % |
+
+L'Agent 3 est entraîné et évalué selon un protocole sans fuite :
 
 - les Agents 1 et 2 produisent des prédictions **hors échantillon** sur les
   175 341 lignes du train (5 plis stratifiés, `src/make_oof.py`) ;
