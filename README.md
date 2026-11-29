@@ -10,6 +10,9 @@ Flux réseau → Agent 1 (flux isolé) → Agent 2 (séquence de 10 flux) → Ag
                 Logistic Regression        GRU                         Decision Tree
 ```
 
+Un dashboard statique sombre rejoue ces résultats : cinq pages, graphiques Plotly
+embarqués et analyse complète des **82 332 événements** du test (section 5).
+
 ## 1. Résultats obtenus (vrai jeu UNSW-NB15)
 
 | Agent | Modèle | Accuracy | Précision | Rappel | F1 |
@@ -63,7 +66,7 @@ pip install -r requirements.txt
 ```
 
 Versions testées : Python 3.13, numpy 2.1.3, pandas 2.2.3, scikit-learn 1.6.1,
-TensorFlow CPU 2.20.0, Keras 3.15.1.
+TensorFlow CPU 2.20.0, Keras 3.15.1, Plotly 5.24.1.
 
 Le dataset n'est pas versionné (les deux CSV font plus de 47 Mo). Le placer dans
 `data/raw/` ; voir `data/README.md` pour le lien de téléchargement, la mise en
@@ -137,7 +140,70 @@ python demo/agent3_demo.py --test data/raw/UNSW_NB15_testing-set.csv --n 15
 
 Voir `demo/README.md` et `notebooks/README.md`.
 
-## 5. Structure du dépôt
+## 5. Dashboard d'exécution
+
+Le dashboard est une page HTML autonome, générée **après** l'exécution du
+pipeline. Il ne parle à aucun SIEM et ne modifie aucun hôte : il rejoue les
+artefacts (`outputs/agent*_results.csv`, `docs/*_metrics.json` et le résumé de
+simulation) dans une interface sombre à cinq onglets. Plotly est embarqué dans
+le fichier : aucun serveur applicatif ni Streamlit n'est nécessaire.
+
+### Lancer le dashboard
+
+```bash
+# 1. Installer les dépendances (plotly inclus)
+pip install -r requirements.txt
+
+# 2. Exécuter le pipeline si les artefacts ne sont pas déjà présents
+python -m src.run_pipeline \
+  --train data/raw/UNSW_NB15_training-set.csv \
+  --test  data/raw/UNSW_NB15_testing-set.csv
+
+# 3. Générer le dashboard
+python -m src.make_dashboard
+```
+
+Ouvrez ensuite `docs/dashboard.html` directement dans un navigateur. Pour le
+servir localement :
+
+```bash
+python -m http.server 8765
+# http://127.0.0.1:8765/docs/dashboard.html
+```
+
+`src/make_dashboard.py` appelle `src/dashboard_data.py`, qui lit les artefacts,
+vérifie les colonnes et aligne les contrats Agent 1 / Agent 2 par position
+(`event_id 0` ↔ `id 1`). Le payload intermédiaire `outputs/dashboard_data.json`
+est régénéré à chaque exécution et ignoré par Git. Les champs absents sont omis :
+aucun horodatage ni durée n'est inventé.
+
+### Les cinq pages
+
+| Page | Contenu |
+|---|---|
+| Vue d'ensemble | KPI du test, taux de détection, comparaison des agents et répartition des décisions. |
+| Analyse des événements | Les **82 332 événements du test**, avec recherche, filtres et pagination de 25 lignes. |
+| Performance des agents | Matrices de confusion, précisions OOF, ablations et latence GRU enregistrée. |
+| Décisions de sécurité | Sévérité dérivée, actions simulées, coûts, fausse isolation (0,72 %) et erreurs critiques. |
+| Exécution du pipeline | Étapes du pipeline, artefacts consommés et contrôles d'intégrité. |
+
+> **Rappel de périmètre** : l'isolation est simulée. Aucun hôte, firewall ou SIEM
+> réel n'est modifié. UNSW-NB15 ne contient ni IP ni horodatage : les 82 332
+> lignes sont affichées dans leur ordre d'origine, sans temps ni durée supposés.
+
+### Aperçus
+
+![Vue d'ensemble du dashboard](docs/screenshots/dashboard-01-vue-ensemble.png)
+
+![Analyse des événements](docs/screenshots/dashboard-02-evenements.png)
+
+![Performance des agents](docs/screenshots/dashboard-03-agents.png)
+
+![Réponse simulée](docs/screenshots/dashboard-04-reponse.png)
+
+![Traçabilité de l'exécution](docs/screenshots/dashboard-05-execution.png)
+
+## 6. Structure du dépôt
 
 ```text
 siem-agentique/
@@ -151,7 +217,8 @@ siem-agentique/
 │   ├── agent1_oof_train.csv          # Agent 1 OOF sur le train
 │   ├── agent2_oof_train.csv          # Agent 2 OOF sur le train
 │   ├── agent3_results.csv            # décisions + colonne agent3_reason
-│   └── agent3_simulation_summary.json
+│   ├── agent3_simulation_summary.json
+│   └── dashboard_data.json           # payload du dashboard (IGNORÉ par Git)
 ├── demo/
 │   ├── README.md
 │   ├── agent3_demo.py                # rejeu d'événements
@@ -164,7 +231,9 @@ siem-agentique/
 │   ├── robustness_report.md / robustness_metrics.json
 │   ├── agent3_report.md / agent3_metrics.json / agent3_metrics_agents.json
 │   │                    / agent3_metrics_block.json / agent3_tree_rules.txt
-│   └── agent3_confusion_matrix.png / agent3_tree.png
+│   ├── agent3_confusion_matrix.png / agent3_tree.png
+│   ├── dashboard.html                # dashboard statique (Plotly embarqué)
+│   └── screenshots/                  # captures utilisées dans ce README
 ├── notebooks/
 │   ├── README.md
 │   ├── Agent1_Fast_Detection.ipynb
@@ -180,6 +249,7 @@ siem-agentique/
 │   ├── train_agent2.py / train_agent3.py
 │   ├── make_oof.py                   # prédictions out-of-fold sur le train
 │   ├── evaluate_robustness.py        # mélange du test, Random Forest, latence
+│   ├── dashboard_data.py / make_dashboard.py  # génération du dashboard
 │   ├── agent3_config.py
 │   ├── models/                       # naive_bayes, logistic_regression, rnn_model, decision_tree
 │   ├── preprocessing/                # preprocess, sequences, agent3_features
@@ -193,7 +263,7 @@ siem-agentique/
 └── README.md
 ```
 
-## 6. Limites à connaître avant toute présentation
+## 7. Limites à connaître avant toute présentation
 
 - les prédictions OOF sont une approximation : le GRU voit des voisinages
   reconstruits à partir des lignes du pli, pas une vraie chronologie ;
@@ -214,7 +284,7 @@ siem-agentique/
 Positionnement : prototype ML multi-agents crédible et reproductible, **pas**
 un SIEM de production prêt à déployer.
 
-## 7. Équipe
+## 8. Équipe
 
 | Membre | Rôle |
 |---|---|
@@ -222,7 +292,7 @@ un SIEM de production prêt à déployer.
 | BENTERKIA Ilyes [ilyes-ily] | Agent 2 – Behavioral Analysis |
 | Bellahcene Malik [wshmalik] | Agent 3 – Decision Agent et consolidation du dépôt |
 
-## 8. Licence
+## 9. Licence
 
 Le code est publié sous licence MIT. Le dataset UNSW-NB15 n'est pas inclus dans le dépôt
 et reste soumis aux conditions de ses auteurs (citation de Moustafa et Slay, MilCIS 2015 ;

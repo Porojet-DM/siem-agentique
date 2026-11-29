@@ -447,7 +447,7 @@ explanations_html = "".join(
 
 # ----------------------------------------------------------------- pages ---
 page1 = (
-    section_head("Security Overview", "Synthèse de l'exécution du système multi-agents.",
+    section_head("Vue d'ensemble", "Synthèse de l'exécution du système multi-agents.",
                  "JEU DE TEST")
     + stats_card(primary_kpis, 2)
     + (stats_card(secondary_kpis, 2) if secondary_kpis else "")
@@ -467,7 +467,7 @@ page1 = (
 )
 
 page2 = (
-    section_head("Event Analysis", "Exploration des événements de l'exécution.",
+    section_head("Analyse des événements", "Exploration des événements de l'exécution.",
                  fmt(overview["pipeline_summary"]["events"], thousands=True) + " ÉVÉNEMENTS")
     + '<div class="notice">Les libellés réels et catégories proviennent du jeu de test brut. '
       'L’alignement se fait par position de ligne : '
@@ -493,7 +493,7 @@ page2 = (
 )
 
 page3 = (
-    section_head("Agent Performance", "Métriques individuelles et comparaisons.", "3 AGENTS")
+    section_head("Performance des agents", "Métriques individuelles et comparaisons.", "3 AGENTS")
     + '<div class="agent-grid">'
     + card("Agent 1 · Fast Detection", '<p class="model">Logistic Regression</p>'
            + metric_table(a1["metrics"]) + '<h4>Naive Bayes · référence</h4>'
@@ -530,7 +530,7 @@ decision_stats = (
                 + " hôtes uniques", "RÉPONSE", "shield")
 )
 page4 = (
-    section_head("Security Decisions", "Décisions de l'Agent 3 et réponses simulées.", "RÉPONSE")
+    section_head("Décisions de sécurité", "Décisions de l'Agent 3 et réponses simulées.", "RÉPONSE")
     + stats_card(decision_stats, 3)
     + '<div class="grid equal">'
     + card("Sévérité dérivée", figures["fig-severity"], "DÉCISION", "", "alert")
@@ -546,7 +546,7 @@ page4 = (
 )
 
 page5 = (
-    section_head("Pipeline Execution", "Architecture exécutée et artefacts produits.", "RÉEXÉCUTION")
+    section_head("Exécution du pipeline", "Architecture exécutée et artefacts produits.", "RÉEXÉCUTION")
     + card("Architecture du pipeline", flow_html, "7 ÉTAPES", "", "layers")
     + card("Artefacts d'exécution", artifacts_html,
            fmt(len(artifact_rows), thousands=True) + " FICHIERS", "", "database")
@@ -736,23 +736,23 @@ input:focus,select:focus{outline:none;border-color:rgba(255,255,255,.25)}
  </div>
  <div class="nav-label">Analyse</div>
  <nav class="nav">
-  <button class="active" data-target="page1" data-label="Security Overview">__ICON_GRID__<span>Security Overview</span></button>
-  <button data-target="page2" data-label="Event Analysis">__ICON_LIST__<span>Event Analysis</span></button>
+  <button class="active" data-target="page1" data-label="Vue d'ensemble">__ICON_GRID__<span>Vue d'ensemble</span></button>
+  <button data-target="page2" data-label="Analyse des événements">__ICON_LIST__<span>Analyse des événements</span></button>
  </nav>
  <div class="nav-label">Sécurité</div>
  <nav class="nav">
-  <button data-target="page3" data-label="Agent Performance">__ICON_ACTIVITY__<span>Agent Performance</span></button>
-  <button data-target="page4" data-label="Security Decisions">__ICON_SHIELD__<span>Security Decisions</span></button>
+  <button data-target="page3" data-label="Performance des agents">__ICON_ACTIVITY__<span>Performance des agents</span></button>
+  <button data-target="page4" data-label="Décisions de sécurité">__ICON_SHIELD__<span>Décisions de sécurité</span></button>
  </nav>
  <div class="nav-label">Système</div>
  <nav class="nav">
-  <button data-target="page5" data-label="Pipeline Execution">__ICON_LAYERS__<span>Pipeline Execution</span></button>
+  <button data-target="page5" data-label="Exécution du pipeline">__ICON_LAYERS__<span>Exécution du pipeline</span></button>
  </nav>
  <div class="side-foot"><b>Jeu de données</b><br>UNSW-NB15 · exécution rejouée</div>
 </aside>
 <main>
  <div class="topbar">
-  <div class="crumb">Analyse <span>/</span> <b id="crumb">Security Overview</b></div>
+  <div class="crumb">Analyse <span>/</span> <b id="crumb">Vue d'ensemble</b></div>
   <div class="top-actions"><span class="chip">UNSW-NB15</span><span class="chip accent">PROTOTYPE ACADÉMIQUE</span></div>
  </div>
  <div class="content">
